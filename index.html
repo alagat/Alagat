@@ -1329,7 +1329,7 @@ window.goProfile = async function(reqId, _fromRouter){
         var targetUserId = req.user_id;
         profileChatReceiverId = targetUserId;
         window._profilePageOwnerId = targetUserId;
-        var {data:prof} = await sb.from('profiles').select('*').eq('id',targetUserId).single();
+        var {data:prof} = await sb.from('profiles').select('id,username,full_name,avatar_color,avatar_letter,tagline,city,work_type,rating,deals_count,followers_count,is_provider,last_seen,created_at').eq('id',targetUserId).single();
         if(prof) populateProfileFromDB(prof);
         loadProfileData(targetUserId);
 
@@ -1387,7 +1387,7 @@ window.goProfile = async function(reqId, _fromRouter){
     if(currentUser){
       window._profilePageOwnerId = currentUser.id;
       _paintProfileHeaderInstant(currentUser.id); // رسم فوري من الكاش المحلي، قبل انتظار الشبكة
-      var {data:prof} = await sb.from('profiles').select('*').eq('id',currentUser.id).single();
+      var {data:prof} = await sb.from('profiles').select('id,username,full_name,avatar_color,avatar_letter,tagline,city,work_type,rating,deals_count,followers_count,is_provider,last_seen,created_at').eq('id',currentUser.id).single();
       if(prof) populateProfileFromDB(prof);
       loadProfileData(currentUser.id);
       document.getElementById('topActionsOwn').style.display='flex';
@@ -2880,7 +2880,7 @@ function doLoginUI(showWelcome){
   sb.auth.getUser().then(function(res){
     if(!res.data||!res.data.user) return;
     var uid = res.data.user.id;
-    sb.from('profiles').select('*').eq('id',uid).single().then(function(r){
+    sb.from('profiles').select('id,username,full_name,avatar_color,avatar_letter,tagline,city,work_type,rating,deals_count,followers_count,is_provider,last_seen,created_at').eq('id',uid).single().then(function(r){
       if(!r.data) return;
       var p = r.data;
       var letter = (p.full_name||'م')[0];
@@ -4273,7 +4273,7 @@ async function loadConversations(){
       .or('sender_id.eq.'+user.id+',receiver_id.eq.'+user.id)
       .order('created_at',{ascending:false})
       .limit(300), // آخر 300 رسالة تكفي لبناء قائمة المحادثات النشطة — منع جلب غير محدود
-    sb.from('profiles').select('hidden_conversations').eq('id',user.id).maybeSingle()
+    sb.rpc('get_my_hidden_conversations').then(function(r){ return {data:{hidden_conversations:r.data}, error:r.error}; })
   ]);
   var data = _both[0].data;
   var profRow = _both[1].data;
@@ -5016,7 +5016,7 @@ window.openUserProfile = async function(userId, _fromRouter){
   window._profilePageOwnerId = userId;
   _paintProfileHeaderInstant(userId); // رسم فوري من الكاش المحلي، قبل انتظار الشبكة — يمنع ظهور "رجوع للصفر"
   // تحميل بيانات الملف
-  var {data:p} = await sb.from('profiles').select('*').eq('id', userId).maybeSingle();
+  var {data:p} = await sb.from('profiles').select('id,username,full_name,avatar_color,avatar_letter,tagline,city,work_type,rating,deals_count,followers_count,is_provider,last_seen,created_at').eq('id', userId).maybeSingle();
   if(!p) return;
   _setCachedProfile(userId, p);
   var letter = (p.full_name||'م')[0];
@@ -5309,7 +5309,7 @@ async function sbCreateOffer(requestId, text, price, duration, phone) {
     offer_text: text,
     price: price,
     duration: duration
-  }).select().single();
+  }).select('id,request_id,provider_id,offer_text,price,duration,status,created_at').single();
   if (error) return { error };
   // حفظ رقم الجوال (اختياري) بجدول منفصل محمي بـ RLS — يراه صاحب الطلب فقط
   if (phone && data && data.id) {
