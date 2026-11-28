@@ -2179,15 +2179,15 @@ function setupOwnerControls(requestId, r){
     bumpBtn.onclick = async function(){
       if(bumpBtn.disabled) return;
       try{
-        var nowIso = new Date().toISOString();
-        var {data:updatedBumpRows, error} = await sb.from('requests').update({ created_at: nowIso }).eq('id', requestId).select('id');
-        if(error){ hToast('⚠️ تعذر التحديث الآن'); return; }
-        if(!updatedBumpRows || !updatedBumpRows.length){
-          console.error('bumpBtn: update affected 0 rows');
-          logErrorToServer('bumpBtn: update affected 0 rows for request ' + requestId, null);
-          hToast('⚠️ تعذر التحديث، تأكد أنك صاحب هذا الطلب');
+        // الفحص والتحديث على الخادم (bump_request: مالك الطلب + 24 ساعة) — migration 0008
+        var {data:bumpedAt, error} = await sb.rpc('bump_request', { p_request_id: requestId });
+        if(error){
+          if(/BUMP_COOLDOWN/.test(error.message||'')) hToast('⚠️ يمكنك التحديث مرة كل 24 ساعة');
+          else if(/NOT_OWNER/.test(error.message||'')) hToast('⚠️ تعذر التحديث، تأكد أنك صاحب هذا الطلب');
+          else hToast('⚠️ تعذر التحديث الآن');
           return;
         }
+        var nowIso = bumpedAt || new Date().toISOString();
         hToast('✓ تم تحديث الإعلان، أصبح الآن مع الطلبات الجديدة');
         lastBump = nowIso;
         remaining = BUMP_COOLDOWN_MS;
