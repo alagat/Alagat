@@ -3644,7 +3644,10 @@ window.submitAfterTerms = async function(){
 };
 
 // ====== إشعار المشتركين بتنبيهات هذي الفئة بطلب جديد ======
+// الإشعارات تُنشأ الآن على الخادم عبر مشغّلات قاعدة البيانات (migration 0010) — لا إدراج من المتصفح
+function _noClientNotif(){ return Promise.resolve({error:null}); }
 async function notifyCategoryAlertSubscribers(category, title, requestId){
+  return; // يتم عبر المشغّل notify_on_request_insert
   if(!category || !requestId) return;
   try{
     // حد أقصى احترازي (2000 مشترك) — يمنع سحب قائمة ضخمة جداً لو صار فئة مشهورة جداً مستقبلاً
@@ -3672,7 +3675,7 @@ async function notifyCategoryAlertSubscribers(category, title, requestId){
     var BATCH_SIZE = 200;
     for(var i=0; i<notifs.length; i+=BATCH_SIZE){
       var batch = notifs.slice(i, i+BATCH_SIZE);
-      var {error} = await sb.from('notifications').insert(batch);
+      var {error} = await _noClientNotif(batch);
       if(error){ console.error('notifyCategoryAlertSubscribers insert error (batch '+(i/BATCH_SIZE)+'):', error); logErrorToServer('notifyCategoryAlertSubscribers insert: ' + error.message, null); }
     }
   } catch(e){
@@ -3703,7 +3706,7 @@ document.getElementById('submitOffer').onclick=async function(){
     // إشعار لصاحب الطلب
     var req = reqs.find(function(x){return x.id===state.currentOfferId;});
     if(req && req.userId){
-      var {error:notifErr} = await sb.from('notifications').insert({
+      var {error:notifErr} = await _noClientNotif({
         user_id: req.userId,
         type: 'offer',
         title: 'عرض جديد على طلبك',
@@ -4037,7 +4040,7 @@ document.addEventListener('click', async function(e){
       return;
     }
     if(providerId){
-      var {error:notifErr2} = await sb.from('notifications').insert({
+      var {error:notifErr2} = await _noClientNotif({
         user_id: providerId,
         type: 'offer_accepted',
         title: 'تم قبول عرضك! 🎉',
@@ -4100,7 +4103,7 @@ window.submitRating=async function(){
     hToast('✓ شكراً! تم إرسال تقييمك ('+currentRating+' نجوم)');
     // تحديث متوسط التقييم (RPC) + إشعار صاحب التقييم — مستقلان عن بعض، يشتغلان بالتوازي بالخلفية بدون تعطيل واجهة المستخدم
     var _avgPromise = sb.rpc('update_provider_rating', { p_provider: profileChatReceiverId });
-    var _notifPromise = sb.from('notifications').insert({
+    var _notifPromise = _noClientNotif({
       user_id: profileChatReceiverId,
       type: 'review',
       title: 'تقييم جديد',
@@ -4178,7 +4181,7 @@ window.sendProfileMsg = async function(){
     msgs.scrollTop = msgs.scrollHeight;
     hToast('✓ تم إرسال الرسالة');
     // إشعار للمستلم — لا داعي لانتظاره، الرسالة نفسها وصلت أصلاً
-    sb.from('notifications').insert({user_id:profileChatReceiverId, type:'msgs', title:'رسالة جديدة', body:'أرسل لك شخص رسالة جديدة', is_read:false}).then(function(res){
+    _noClientNotif({user_id:profileChatReceiverId, type:'msgs', title:'رسالة جديدة', body:'أرسل لك شخص رسالة جديدة', is_read:false}).then(function(res){
       if(res.error){ console.error('sendProfileMsg notification error:', res.error); logErrorToServer('sendProfileMsg notification: ' + res.error.message, null); }
     });
   } catch(e){
@@ -4731,7 +4734,7 @@ window.handleChatFileSelect = async function(input){
     hToast('✓ تم إرسال الملف');
     input.value='';
 
-    var {error:notifErr5} = await sb.from('notifications').insert({user_id:currentReceiverId,type:'msgs',title:'رسالة جديدة',body:'أرسل لك شخص ملفاً',is_read:false});
+    var {error:notifErr5} = await _noClientNotif({user_id:currentReceiverId,type:'msgs',title:'رسالة جديدة',body:'أرسل لك شخص ملفاً',is_read:false});
     if(notifErr5){ console.error('handleChatFileSelect notification error:', notifErr5); logErrorToServer('handleChatFileSelect notification: ' + notifErr5.message, null); }
   } catch(e){
     console.error('handleChatFileSelect error:', e);
@@ -4757,7 +4760,7 @@ window.sendChatMsg = async function(){
     var d=document.createElement('div'); d.className='bbl me';
     d.innerHTML='<div class="bbl-txt">'+escH(txt)+'</div><div class="bbl-meta">'+time+' <span style="color:#e0b83a">✓</span></div>';
     body.appendChild(d); body.scrollTop=body.scrollHeight; if(body.lastElementChild) body.lastElementChild.scrollIntoView({block:'end'});
-    var {error:notifErr6} = await sb.from('notifications').insert({user_id:currentReceiverId,type:'msgs',title:'رسالة جديدة',body:'أرسل لك شخص رسالة جديدة',is_read:false});
+    var {error:notifErr6} = await _noClientNotif({user_id:currentReceiverId,type:'msgs',title:'رسالة جديدة',body:'أرسل لك شخص رسالة جديدة',is_read:false});
     if(notifErr6){ console.error('sendChatMsg notification error:', notifErr6); logErrorToServer('sendChatMsg notification: ' + notifErr6.message, null); }
   } catch(e){
     console.error('sendChatMsg error:', e);
