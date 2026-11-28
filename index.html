@@ -4705,9 +4705,9 @@ window.handleChatFileSelect = async function(input){
   try{
     hToast('⏳ جاري رفع الملف...');
 
-    var ext = file.name.split('.').pop();
-    var fileName = user.id + '_' + Date.now() + '.' + ext;
-    var filePath = fileName;
+    var ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8) || 'bin';
+    var _rnd = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now() + '-' + Math.random().toString(36).slice(2));
+    var filePath = user.id + '/' + _rnd + '.' + ext; // مجلد باسم المستخدم + اسم عشوائي (تمهيداً لسياسة Storage)
 
     var {data:uploadData, error:uploadError} = await sb.storage.from('chat-attachments').upload(filePath, file);
     if(uploadError){ hToast('❌ فشل رفع الملف'); input.value=''; return; }
