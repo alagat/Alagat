@@ -1847,7 +1847,7 @@ function buildFeedQuery(forCount){
       // كل كلمة تُطابق العنوان أو الوصف أو الفئة — الكلمات مجتمعة بمنطق OR (أي كلمة كافية لإظهار النتيجة)
       var orParts = [];
       words.forEach(function(word){
-        var safe = word.replace(/[%,]/g,''); // تنظيف بسيط من رموز قد تكسر الاستعلام
+        var safe = word.replace(/[%,()"\\*]/g,''); // تنظيف بسيط من رموز قد تكسر الاستعلام
         if(safe){
           orParts.push('title.ilike.%'+safe+'%');
           orParts.push('description.ilike.%'+safe+'%');
