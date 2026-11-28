@@ -666,25 +666,16 @@ window.onerror = function(msg, url, line, col, error){
 // نستخدم fetch مباشرة (بدل عميل supabase-js) لأن هذا الكود قد يُستدعى قبل تجهيز sb
 function logErrorToServer(message, stack){
   try{
-    var SUPABASE_URL = 'https://ohkgmzwpzijxcttqytrq.supabase.co';
-    var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9oa2dtendwemlqeGN0dHF5dHJxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODExNzA1ODgsImV4cCI6MjA5Njc0NjU4OH0.Qx2paUh-d7LTTHFSljt7cnoenOdzOdcno9PGobtRb_g';
-    fetch(SUPABASE_URL + '/rest/v1/error_logs', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'apikey': SUPABASE_ANON_KEY,
-        'Authorization': 'Bearer ' + SUPABASE_ANON_KEY
-      },
-      body: JSON.stringify({
-        message: String(message||'').slice(0, 2000),
-        stack: String(stack||'').slice(0, 4000),
-        page_url: window.location.href,
-        user_agent: navigator.userAgent
-      })
-    }).catch(function(){}); // تجاهل أي فشل بصمت، لا نريد أن يكسر تسجيل الخطأ نفسه الموقع
+    // يمرّ عبر /api/log-error (تحديد معدل + قصّ الحقول) بدل الكتابة المباشرة على الجدول
+    var body = JSON.stringify({
+      message: String(message||'').slice(0, 2000),
+      stack: String(stack||'').slice(0, 4000),
+      page_url: window.location.href.slice(0, 500)
+    });
+    fetch('/api/log-error', { method:'POST', headers:{'Content-Type':'application/json'}, body: body, keepalive:true })
+      .catch(function(){}); // تجاهل أي فشل بصمت
   } catch(e){ /* تجاهل بصمت */ }
 }
-
 </script>
 </head>
 <body>
