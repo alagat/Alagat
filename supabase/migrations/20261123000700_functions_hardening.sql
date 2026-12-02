@@ -89,8 +89,8 @@ begin
     on conflict do nothing
     returning id
   )
-  delete from public.requests r using moved m where r.id = m.id;
-  get diagnostics v_moved = row_count;
+  select count(*) into v_moved from moved;
+  -- نسخة أرشيفية فقط: لا DELETE على requests، التزاماً بالقاعدة الثابتة.
   return v_moved;
 end;
 $$;
@@ -251,3 +251,11 @@ grant execute on function public.get_my_hidden_conversations()     to authentica
 -- ROLLBACK: انظر supabase/rollbacks/20261123000700_functions_hardening.down.sql
 -- (يحتوي النصوص الأصلية الكاملة للدوال كما قرأتها من pg_proc)
 -- =====================================================================
+
+-- Q-T1: المشغلات القديمة INSERT فقط؛ نربط معالجة UPDATE/DELETE الفعلية.
+drop trigger if exists on_offer_created on public.offers;
+create trigger on_offer_created after insert or delete or update of request_id on public.offers
+ for each row execute function public.update_offers_count();
+drop trigger if exists on_review_created on public.reviews;
+create trigger on_review_created after insert or delete or update of rating, provider_id on public.reviews
+ for each row execute function public.update_provider_rating();

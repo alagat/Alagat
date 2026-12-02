@@ -93,3 +93,8 @@ grant execute on function public.update_followers_count()             to anon, a
 grant execute on function public.update_offers_count()                to anon, authenticated;
 grant execute on function public.update_provider_rating()             to anon, authenticated;
 grant execute on function public.update_provider_rating(uuid)         to anon, authenticated;
+
+drop trigger if exists on_offer_created on public.offers;
+create trigger on_offer_created after insert on public.offers for each row execute function public.update_offers_count();
+drop trigger if exists on_review_created on public.reviews;
+create trigger on_review_created after insert on public.reviews for each row execute function public.update_provider_rating();
