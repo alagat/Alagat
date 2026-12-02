@@ -33,31 +33,7 @@ alter table public.error_logs
   add constraint error_logs_page_url_len check (page_url   is null or char_length(page_url)   <= 1000) not valid,
   add constraint error_logs_ua_len       check (user_agent is null or char_length(user_agent) <= 500)  not valid;
 
-create or replace function public.purge_old_error_logs(p_days integer default 30)
-returns integer
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare v_deleted integer;
-begin
-  with d as (
-    delete from public.error_logs
-    where id in (
-      select id from public.error_logs
-      where created_at < now() - make_interval(days => greatest(p_days, 1))
-      order by id
-      limit 5000
-    )
-    returning 1
-  )
-  select count(*) into v_deleted from d;
-  return v_deleted;
-end;
-$$;
-revoke all on function public.purge_old_error_logs(integer) from public, anon, authenticated;
-grant execute on function public.purge_old_error_logs(integer) to service_role;
-
+-- تنظيف error_logs الآلي غير مُفعّل: لا DELETE على جداول المستخدمين.
 -- =====================================================================
 -- ROLLBACK
 -- ---------------------------------------------------------------------
