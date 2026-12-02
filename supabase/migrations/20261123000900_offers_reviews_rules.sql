@@ -110,13 +110,13 @@ create policy reviews_insert on public.reviews
   );
 
 alter table public.reviews
-  add constraint reviews_rating_range check (rating between 1 and 5) not valid,
+  -- reviews_rating_check موجود فعلاً في Q-C1، فلا نكرر القيد.
   add constraint reviews_comment_len  check (comment is null or char_length(comment) <= 1000) not valid;
 
 -- =====================================================================
 -- ROLLBACK
 -- ---------------------------------------------------------------------
--- alter table public.reviews drop constraint if exists reviews_rating_range, drop constraint if exists reviews_comment_len;
+-- alter table public.reviews drop constraint if exists reviews_comment_len;
 -- drop policy if exists reviews_insert on public.reviews;
 -- create policy reviews_insert on public.reviews for insert to public with check (auth.uid() = reviewer_id);
 -- alter table public.offers drop constraint if exists offers_price_range,

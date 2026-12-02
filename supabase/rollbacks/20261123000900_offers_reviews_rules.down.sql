@@ -1,6 +1,6 @@
 -- Rollback for 20261123000900_offers_reviews_rules
 -- راجع الملف الأصلي قبل التشغيل؛ الأسطر التي تحتوي "..." أو تعليقات تحتاج استكمالاً يدوياً.
-alter table public.reviews drop constraint if exists reviews_rating_range, drop constraint if exists reviews_comment_len;
+alter table public.reviews drop constraint if exists reviews_comment_len;
 drop policy if exists reviews_insert on public.reviews;
 create policy reviews_insert on public.reviews for insert to public with check (auth.uid() = reviewer_id);
 alter table public.offers drop constraint if exists offers_price_range,
