@@ -64,7 +64,7 @@
       ]
     },
     {
-      "source": "/(admin|admin-1)(.html)?",
+      "source": "/admin(.html)?",
       "headers": [
         {
           "key": "X-Robots-Tag",
