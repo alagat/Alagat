@@ -1,0 +1,2 @@
+-- تحقق بعد 0018: لا كتابة على بيانات المستخدمين.
+select ((select count(*) from pg_policies where schemaname='storage' and policyname in ('chat_attach_insert_own_folder','request_media_insert_own_folder','chat_attach_select_own','attach_delete_own'))=4 and not exists(select 1 from pg_policies where schemaname='storage' and policyname like 'allow authenticated upload and read%') and (select bool_and(file_size_limit=10485760 and public and allowed_mime_types @> array['application/pdf']) from storage.buckets where id in ('chat-attachments','request-media'))) as ok limit 1;

@@ -7,18 +7,18 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 // مفتاح Service Role — مُضاف كمتغيّر بيئة بـ Vercel باسم SUPABASE_SERVICE_ROLE_KEY
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || null;
 
+const C = require('./_lib/common');
 module.exports = async (req, res) => {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-  if (req.method === 'OPTIONS') { res.status(200).end(); return; }
+  // CORS مقيّد بنطاقات الموقع بدل '*'
+  C.cors(req, res);
+  if (req.method === 'OPTIONS') { res.status(204).end(); return; }
   if (req.method !== 'POST') { res.status(405).json({ error: 'Method not allowed' }); return; }
-
   try {
-    const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+    // تحديد المعدل: 30 طلب/دقيقة لكل IP (الترجمة الجديدة تستدعي خدمات خارجية محدودة الحصة)
+    if (!(await C.rateLimit('translate:' + C.clientIp(req), 30, 60))) { res.status(429).json({ error: 'rate limited' }); return; }
+    const body = await C.readJson(req, 4 * 1024);
     const requestId = body.requestId;
-    if (!requestId) { res.status(400).json({ error: 'requestId required' }); return; }
-
+    if (!requestId || !C.isUuidOrInt(requestId)) { res.status(400).json({ error: 'requestId invalid' }); return; }
     // 1) اقرأ الصف — لو الترجمة موجودة بالكاش أصلاً، رجّعها فوراً بدون أي استدعاء خارجي
     const readRes = await fetch(
       `${SUPABASE_URL}/rest/v1/requests?id=eq.${encodeURIComponent(requestId)}&select=title,description,title_en,description_en`,

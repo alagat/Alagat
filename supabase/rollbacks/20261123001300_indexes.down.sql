@@ -1,0 +1,30 @@
+-- Rollback for 20261123001300_indexes
+-- راجع الملف الأصلي قبل التشغيل؛ الأسطر التي تحتوي "..." أو تعليقات تحتاج استكمالاً يدوياً.
+drop index concurrently if exists public.requests_open_created_idx;
+drop index concurrently if exists public.requests_open_category_created_idx;
+drop index concurrently if exists public.requests_open_city_created_idx;
+drop index concurrently if exists public.requests_open_nooffers_idx;
+drop index concurrently if exists public.requests_open_views_idx;
+drop index concurrently if exists public.requests_user_created_idx;
+drop index concurrently if exists public.requests_created_idx;
+drop index concurrently if exists public.offers_request_created_idx;
+drop index concurrently if exists public.offers_provider_created_idx;
+drop index concurrently if exists public.offers_one_accepted_per_request_uidx;
+drop index concurrently if exists public.offer_contacts_offer_idx;
+drop index concurrently if exists public.offer_replies_offer_created_idx;
+drop index concurrently if exists public.messages_receiver_created_idx;
+drop index concurrently if exists public.messages_sender_created_idx;
+drop index concurrently if exists public.messages_pair_created_idx;
+drop index concurrently if exists public.messages_receiver_unread_idx;
+drop index concurrently if exists public.notifications_user_created_idx;
+drop index concurrently if exists public.notifications_user_unread_idx;
+drop index concurrently if exists public.blocks_pair_uidx;
+drop index concurrently if exists public.saved_requests_request_idx;
+drop index concurrently if exists public.category_alerts_category_idx;
+drop index concurrently if exists public.reviews_provider_created_idx;
+drop index concurrently if exists public.reviews_reviewer_idx;
+drop index concurrently if exists public.reviews_once_per_deal_uidx;
+drop index concurrently if exists public.reports_status_created_idx;
+drop index concurrently if exists public.error_logs_created_idx;
+drop index concurrently if exists public.search_terms_count_idx;
+drop index concurrently if exists public.profiles_username_lower_uidx;

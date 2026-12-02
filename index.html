@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script>
+/* XSS helpers (hardening): الروابط https فقط، الألوان hex/تدرّج محدد، وتنقية قوائم الوسائط */
+function safeUrl(u){u=String(u==null?'':u);return (u.length<=2048&&/^https:\/\/[A-Za-z0-9.-]+(:[0-9]+)?(\/[^\s"'<>`\\(){}]*)?$/.test(u))?u:'';}
+function safeColor(c){c=String(c==null?'':c);return (/^#[0-9A-Fa-f]{3,8}$/.test(c)||/^linear-gradient\(\d{1,3}deg,\s?#[0-9A-Fa-f]{3,8}(\s\d{1,3}%)?,\s?#[0-9A-Fa-f]{3,8}(\s\d{1,3}%)?\)$/.test(c))?c:'';}
+function safeMedia(a){if(!Array.isArray(a))return [];var o=[];a.slice(0,10).forEach(function(m){var u=safeUrl(m&&typeof m==='object'?m.url:m);if(u)o.push({url:u,type:(m&&m.type==='video')?'video':'image'});});return o;}
+</script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>علاقات للخدمات | Alagat</title>
@@ -411,10 +418,10 @@ textarea.fi{resize:vertical;min-height:68px}
 .plus-item:last-child{border-bottom:none}
 .plus-item:hover{background:var(--s2)}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script>
 // خطة بديلة: لو فشل jsdelivr نحمّل من unpkg بشكل متزامن قبل إكمال الصفحة
-if(!window.supabase){ document.write('<scr'+'ipt src="https://unpkg.com/@supabase/supabase-js@2"><\/scr'+'ipt>'); }
+if(!window.supabase){ document.write('<scr'+'ipt src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"><\/scr'+'ipt>'); }
 </script>
 <script>
 // لو فشل المصدران: رسالة واضحة للزائر بدل موقع ميت بصمت
@@ -427,6 +434,8 @@ if(!window.supabase){
 const SUPA_URL = 'https://ohkgmzwpzijxcttqytrq.supabase.co';
 const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9oa2dtendwemlqeGN0dHF5dHJxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODExNzA1ODgsImV4cCI6MjA5Njc0NjU4OH0.Qx2paUh-d7LTTHFSljt7cnoenOdzOdcno9PGobtRb_g';
 const sb = supabase.createClient(SUPA_URL, SUPA_KEY);
+// لا نجلب contact_phone في الخلاصة أو الكاش؛ يطلبه المستخدم المصادق داخل التفاصيل فقط.
+const REQUEST_PUBLIC_COLUMNS = 'id,user_id,title,description,category,budget_min,budget_max,budget_text,duration,work_type,is_urgent,offers_count,status,created_at,media_urls,ad_number,city,views_count,title_en,description_en';
 // معرّفة هنا مبكراً (وليس في المقاطع اللاحقة) حتى تكون جاهزة قبل أي تهيئة — إصلاح سباق "sbGetUser is not defined"
 async function sbGetUser() {
   const { data: { user } } = await sb.auth.getUser();
@@ -487,9 +496,9 @@ window.I18N = {
     submittedOffers:'العروض المقدمة', similarRequests:'طلبات مشابهة', reportRequestBtn:'🚩 تبليغ عن هذا الطلب', gridReport:'🚩 بلاغ', gridMessage:'✉️ مراسلة',
     usernameLbl:'اسم المستخدم *', imHereFor:'أنا هنا لـ', typeClient:'🙋 أطلب خدمة', typeBoth:'💰 لدي مهارة أرغب بالربح',
     agreeToTerms1:'بالتسجيل توافق على', agreeToTerms2:'و', termsOfUse:'شروط الاستخدام', privacyPolicy:'سياسة الخصوصية', orDivider:'أو',
-    verifyEmailTitle:'📧 تفعيل البريد الإلكتروني', otpSentTo:'أرسلنا رمز تفعيل من 6 أرقام إلى', activateAccountBtn:'تفعيل الحساب ←', didntReceiveCode:'لم يصلك الرمز؟', resendCode:'إعادة الإرسال',
+    verifyEmailTitle:'📧 تفعيل البريد الإلكتروني', otpSentTo:'إذا كان البريد مؤهلاً، ستصلك تعليمات التفعيل على', activateAccountBtn:'تفعيل الحساب ←', didntReceiveCode:'لم يصلك الرمز؟', resendCode:'إعادة الإرسال',
     forgotPasswordTitle:'🔑 نسيت كلمة المرور؟', forgotPasswordDesc:'أدخل بريدك الإلكتروني المسجّل وسنرسل لك رمز إعادة التعيين', sendResetCodeBtn:'إرسال رمز التعيين ←',
-    resetPasswordTitle:'🔑 إعادة تعيين كلمة المرور', resetOtpSentTo:'أرسلنا رمز تعيين من 6 أرقام إلى', setPasswordBtn:'تعيين كلمة المرور ←', newPasswordPlaceholder:'كلمة المرور الجديدة',
+    resetPasswordTitle:'🔑 إعادة تعيين كلمة المرور', resetOtpSentTo:'إذا كان البريد مسجلاً، ستصلك تعليمات التعيين على', setPasswordBtn:'تعيين كلمة المرور ←', newPasswordPlaceholder:'كلمة المرور الجديدة',
     feesAgreementTitle:'« الإقرار بالرسوم', feesPledge1Pre:'بصفتي طالب الخدمة، اتعهد امام الله بسداد رسوم استخدام منصة علاقات، والمقدّرة بنسبة', feesPledge1Post:'من إجمالي المبلغ المتفَق عليه، سواء تم التوافق عبر المنصة أو نتيجة له.',
     feesPledge2Pre:'وألتزم بسداد هذه الرسوم خلال مدة أقصاها', feesPledge2Post:'من تاريخ اكتمال الخدمة المطلوبة.', feesNoteTitle:'بخصوص الرسوم', feesNoteBody:'المسؤولية عن سداد رسوم المنصة تقع على عاتق طالب الخدمة، ولا تُعتبر ذمته بريئة منها إلا بعد السداد الفعلي.',
     feesCheckboxLabel:'أقرّ بأنني اطّلعت على هذا الالتزام وألتزم به بالكامل', continueBtn:'متابعة »',
@@ -564,9 +573,9 @@ window.I18N = {
     submittedOffers:'Submitted offers', similarRequests:'Similar requests', reportRequestBtn:'🚩 Report this request', gridReport:'🚩 Report', gridMessage:'✉️ Message',
     usernameLbl:'Username *', imHereFor:"I'm here to", typeClient:'🙋 Request a service', typeBoth:'💰 I have a skill to earn from',
     agreeToTerms1:'By signing up you agree to the', agreeToTerms2:'and', termsOfUse:'Terms of Use', privacyPolicy:'Privacy Policy', orDivider:'or',
-    verifyEmailTitle:'📧 Verify your email', otpSentTo:'We sent a 6-digit code to', activateAccountBtn:'Activate account ←', didntReceiveCode:"Didn't get the code?", resendCode:'Resend',
+    verifyEmailTitle:'📧 Verify your email', otpSentTo:'If eligible, activation instructions will be sent to', activateAccountBtn:'Activate account ←', didntReceiveCode:"Didn't get the code?", resendCode:'Resend',
     forgotPasswordTitle:'🔑 Forgot password?', forgotPasswordDesc:"Enter your registered email and we'll send you a reset code", sendResetCodeBtn:'Send reset code ←',
-    resetPasswordTitle:'🔑 Reset password', resetOtpSentTo:'We sent a 6-digit reset code to', setPasswordBtn:'Set password ←', newPasswordPlaceholder:'New password',
+    resetPasswordTitle:'🔑 Reset password', resetOtpSentTo:'If the email is registered, reset instructions will be sent to', setPasswordBtn:'Set password ←', newPasswordPlaceholder:'New password',
     feesAgreementTitle:'« Fees Acknowledgment', feesPledge1Pre:'As the party requesting the service, I acknowledge and commit to paying the Alagat platform usage fee, set at', feesPledge1Post:'of the total agreed amount, whether the agreement was reached through the platform or as a result of it.',
     feesPledge2Pre:'I also commit to paying these fees within a maximum period of', feesPledge2Post:'from the date the requested service is completed.', feesNoteTitle:'Regarding fees', feesNoteBody:'Responsibility for paying the platform fee lies with the service requester, and this obligation is not discharged until actual payment is made.',
     feesCheckboxLabel:'I acknowledge that I have reviewed this commitment and fully agree to it', continueBtn:'Continue »',
@@ -659,25 +668,16 @@ window.onerror = function(msg, url, line, col, error){
 // نستخدم fetch مباشرة (بدل عميل supabase-js) لأن هذا الكود قد يُستدعى قبل تجهيز sb
 function logErrorToServer(message, stack){
   try{
-    var SUPABASE_URL = 'https://ohkgmzwpzijxcttqytrq.supabase.co';
-    var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9oa2dtendwemlqeGN0dHF5dHJxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODExNzA1ODgsImV4cCI6MjA5Njc0NjU4OH0.Qx2paUh-d7LTTHFSljt7cnoenOdzOdcno9PGobtRb_g';
-    fetch(SUPABASE_URL + '/rest/v1/error_logs', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'apikey': SUPABASE_ANON_KEY,
-        'Authorization': 'Bearer ' + SUPABASE_ANON_KEY
-      },
-      body: JSON.stringify({
-        message: String(message||'').slice(0, 2000),
-        stack: String(stack||'').slice(0, 4000),
-        page_url: window.location.href,
-        user_agent: navigator.userAgent
-      })
-    }).catch(function(){}); // تجاهل أي فشل بصمت، لا نريد أن يكسر تسجيل الخطأ نفسه الموقع
+    // يمرّ عبر /api/log-error (تحديد معدل + قصّ الحقول) بدل الكتابة المباشرة على الجدول
+    var body = JSON.stringify({
+      message: String(message||'').slice(0, 2000),
+      stack: String(stack||'').slice(0, 4000),
+      page_url: window.location.href.slice(0, 500)
+    });
+    fetch('/api/log-error', { method:'POST', headers:{'Content-Type':'application/json'}, body: body, keepalive:true })
+      .catch(function(){}); // تجاهل أي فشل بصمت
   } catch(e){ /* تجاهل بصمت */ }
 }
-
 </script>
 </head>
 <body>
@@ -962,7 +962,7 @@ function logErrorToServer(message, stack){
   <div class="modal" style="max-width:380px;text-align:center">
     <div style="font-size:1.6rem;font-weight:900;color:var(--ac);background:linear-gradient(135deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px">علاقات</div>
     <div style="font-size:1.05rem;font-weight:800;margin-bottom:8px;color:var(--t)" data-i18n="verifyEmailTitle">📧 تفعيل البريد الإلكتروني</div>
-    <div style="font-size:.85rem;color:var(--t);opacity:.85;margin-bottom:18px;line-height:1.6"><span data-i18n="otpSentTo">أرسلنا رمز تفعيل من 6 أرقام إلى</span><br><span id="otpEmailDisplay" style="color:var(--ac);font-weight:700"></span></div>
+    <div style="font-size:.85rem;color:var(--t);opacity:.85;margin-bottom:18px;line-height:1.6"><span data-i18n="otpSentTo">إذا كان البريد مؤهلاً، ستصلك تعليمات التفعيل على</span><br><span id="otpEmailDisplay" style="color:var(--ac);font-weight:700"></span></div>
     <input class="fi" type="text" id="otpCode" inputmode="numeric" maxlength="6" placeholder="• • • • • •" style="text-align:center;font-size:1.5rem;letter-spacing:8px;font-weight:800;margin-bottom:16px;color:var(--t)">
     <button class="btn-b" style="width:100%;padding:13px;border-radius:10px;margin-bottom:12px;font-size:.95rem;box-shadow:0 4px 14px rgba(0,0,0,.25)" id="doVerifyOtp" data-i18n="activateAccountBtn">تفعيل الحساب ←</button>
     <div style="font-size:.82rem;color:var(--t);opacity:.7"><span data-i18n="didntReceiveCode">لم يصلك الرمز؟</span> <span id="resendOtp" style="color:var(--ac);cursor:pointer;font-weight:700;opacity:1" data-i18n="resendCode">إعادة الإرسال</span></div>
@@ -983,7 +983,7 @@ function logErrorToServer(message, stack){
   <div class="modal" style="max-width:380px;text-align:center">
     <div style="font-size:1.6rem;font-weight:900;color:var(--ac);background:linear-gradient(135deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px">علاقات</div>
     <div style="font-size:1.05rem;font-weight:800;margin-bottom:8px;color:var(--t)" data-i18n="resetPasswordTitle">🔑 إعادة تعيين كلمة المرور</div>
-    <div style="font-size:.85rem;color:var(--t);opacity:.85;margin-bottom:16px;line-height:1.6"><span data-i18n="resetOtpSentTo">أرسلنا رمز تعيين من 6 أرقام إلى</span><br><span id="resetEmailDisplay" style="color:var(--ac);font-weight:700"></span></div>
+    <div style="font-size:.85rem;color:var(--t);opacity:.85;margin-bottom:16px;line-height:1.6"><span data-i18n="resetOtpSentTo">إذا كان البريد مسجلاً، ستصلك تعليمات التعيين على</span><br><span id="resetEmailDisplay" style="color:var(--ac);font-weight:700"></span></div>
     <input class="fi" type="text" id="resetOtpCode" inputmode="numeric" maxlength="6" placeholder="• • • • • •" style="text-align:center;font-size:1.5rem;letter-spacing:8px;font-weight:800;margin-bottom:14px;color:var(--t)">
     <div style="position:relative;margin-bottom:16px"><input class="fi" type="text" id="newPassword" placeholder="كلمة المرور الجديدة" data-i18n-placeholder="newPasswordPlaceholder" style="text-align:center;color:var(--t);padding-left:38px;padding-right:38px"><span onclick="togglePwVis('newPassword',this)" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:.95rem;opacity:.6;user-select:none">👁️</span></div>
     <button class="btn-b" style="width:100%;padding:13px;border-radius:10px;margin-bottom:12px;font-size:.95rem;box-shadow:0 4px 14px rgba(0,0,0,.25)" id="doResetPassword" data-i18n="setPasswordBtn">تعيين كلمة المرور ←</button>
@@ -1063,7 +1063,7 @@ function logErrorToServer(message, stack){
   </div>
   <div class="profile-name"> <span class="p-verified">✓</span></div>
   <div class="profile-handle" id="profileHandle">@—</div>
-  <div class="profile-lastseen">—</div>
+
   <div class="meta-row">
     <div class="meta-item"><div class="meta-val" id="profileRating">— ⭐</div><div class="meta-lbl" data-i18n="ratingLbl">تقييم</div></div>
   </div>
@@ -1331,7 +1331,7 @@ window.goProfile = async function(reqId, _fromRouter){
         var targetUserId = req.user_id;
         profileChatReceiverId = targetUserId;
         window._profilePageOwnerId = targetUserId;
-        var {data:prof} = await sb.from('profiles').select('*').eq('id',targetUserId).single();
+        var {data:prof} = await sb.from('profiles').select('id,username,full_name,avatar_color,avatar_letter,tagline,city,work_type,rating,deals_count,followers_count,is_provider,created_at').eq('id',targetUserId).single();
         if(prof) populateProfileFromDB(prof);
         loadProfileData(targetUserId);
 
@@ -1389,7 +1389,7 @@ window.goProfile = async function(reqId, _fromRouter){
     if(currentUser){
       window._profilePageOwnerId = currentUser.id;
       _paintProfileHeaderInstant(currentUser.id); // رسم فوري من الكاش المحلي، قبل انتظار الشبكة
-      var {data:prof} = await sb.from('profiles').select('*').eq('id',currentUser.id).single();
+      var {data:prof} = await sb.from('profiles').select('id,username,full_name,avatar_color,avatar_letter,tagline,city,work_type,rating,deals_count,followers_count,is_provider,created_at').eq('id',currentUser.id).single();
       if(prof) populateProfileFromDB(prof);
       loadProfileData(currentUser.id);
       document.getElementById('topActionsOwn').style.display='flex';
@@ -1468,7 +1468,7 @@ function _paintProfileHeaderInstant(uid){
   if(!c) return false;
   var letter = (c.full_name||'م')[0];
   var avEl = document.querySelector('#profile .p-av');
-  if(avEl){ avEl.textContent = letter; avEl.style.background = c.avatar_color||'linear-gradient(135deg,#7f1d3d,#c9a227)'; }
+  if(avEl){ avEl.textContent = letter; avEl.style.background = safeColor(c.avatar_color)||'linear-gradient(135deg,#7f1d3d,#c9a227)'; }
   var navAv = document.querySelector('#profile .p-nav-av');
   if(navAv){ navAv.textContent = letter; if(c.avatar_color){ navAv.style.background = c.avatar_color; navAv.style.color = '#fff'; } }
   var nameEl = document.querySelector('#profile .profile-name');
@@ -1496,16 +1496,6 @@ function populateProfileFromDB(p){
   if(nameEl) nameEl.innerHTML=escH(p.full_name||'مستخدم')+' <span class="p-verified">✓</span>';
   var handleEl=document.querySelector('#profile .profile-handle');
   if(handleEl) handleEl.textContent='@'+(p.username||'user');
-  var lastEl=document.querySelector('#profile .profile-lastseen');
-  if(lastEl){
-    var lastSeenDate = p.last_seen || p.created_at;
-    var minutesAgo = (Date.now() - new Date(lastSeenDate).getTime()) / 60000;
-    if(minutesAgo <= 5){
-      lastEl.innerHTML = '<span style="color:#22c55e;font-weight:700">🟢 '+t('onlineNow')+'</span>';
-    } else {
-      lastEl.textContent = t('activePrefix') + ' ' + timeAgo(lastSeenDate);
-    }
-  }
   // الإحصائيات الحقيقية
   var ratingEl=document.getElementById('profileRating');
   if(ratingEl) ratingEl.textContent=(p.rating||'0.0')+' ⭐';
@@ -1530,7 +1520,7 @@ window.openEditProfileModal = function(){
   document.getElementById('editFullName').value = p.full_name || '';
   document.getElementById('editUsername').value = p.username || '';
   document.querySelectorAll('#editAvatarColors .avc-dot').forEach(function(dot){
-    dot.classList.toggle('sel', dot.getAttribute('data-color') === (p.avatar_color || '#c9a227'));
+    dot.classList.toggle('sel', dot.getAttribute('data-color') === (safeColor(p.avatar_color)|| '#c9a227'));
   });
   if(!document.querySelector('#editAvatarColors .avc-dot.sel')){
     var firstDot = document.querySelector('#editAvatarColors .avc-dot');
@@ -1599,9 +1589,6 @@ function populateProfile(r){
   }
   var handleEl = document.querySelector('#profile .profile-handle');
   if(handleEl) handleEl.textContent = r.handle;
-  // آخر ظهور
-  var lastEl = document.querySelector('#profile .profile-lastseen');
-  if(lastEl) lastEl.textContent = t('activePrefix') + ' ' + r.time;
   // عنوان نشاطه في تبويب الطلبات
   var firstReqTitle = document.querySelector('#p-requests .listing-title');
   if(firstReqTitle) firstReqTitle.textContent = r.title;
@@ -1704,7 +1691,7 @@ window.applyPopularSearch = function(term){
   filterFeed(term);
   logSearchTerm(term);
 };
-function makeCard(r){var isSaved=state.saved.indexOf(r.id)>-1;var mediaHtml='';if(r.media&&r.media.length>0){var firstItem=r.media[0];var isVid=firstItem.type==='video';mediaHtml='<div class="rmedia" style="position:relative;width:100%;height:160px;border-radius:12px;overflow:hidden;margin:8px 0;background:var(--s2)">'+(isVid?'<video src="'+firstItem.url+'" style="width:100%;height:100%;object-fit:cover" muted></video><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.25);font-size:2rem">▶️</div>':'<img src="'+firstItem.url+'" style="width:100%;height:100%;object-fit:cover" loading="lazy">')+(r.media.length>1?'<div style="position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.65);color:#fff;font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:20px">📷 '+r.media.length+'</div>':'')+'</div>';}return'<div class="rcard" data-id="'+r.id+'" onclick="openDetail('+r.id+')">'+'<div class="rch"><div class="av sm" style="background:'+r.grad+';cursor:pointer" onclick="event.stopPropagation();goProfile('+r.id+')">'+r.av+'</div>'+'<div class="rcm"><div class="rcn"><span style="cursor:pointer;text-underline-offset:2px" onmouseover="this.style.textDecoration=\'underline\'" onmouseout="this.style.textDecoration=\'none\'" onclick="event.stopPropagation();goProfile('+r.id+')">'+escH(r.name)+'</span>'+(r.isNew?'<span class="nbadge">'+t('newBadge')+'</span>':'')+'</div><div class="rck">'+escH(r.handle)+'</div></div>'+'<div class="rct">'+timeAgo(r.created_at)+'</div></div>'+'<div class="rtitle">'+(r.adNumber?'<a href="/request/'+Number(r.adNumber)+'" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey)return true;event.preventDefault();event.stopPropagation();openDetail('+r.id+');return false;" style="color:inherit;text-decoration:none">'+escH(r.title)+'</a>':escH(r.title))+'</div>'+'<div class="rdesc">'+escH(r.desc)+'</div>'+mediaHtml+'<div class="rtags">'+r.tags.map(function(tg){return'<span class="rtag '+r.tc+'">'+escH(trVal(tg))+'</span>';}).join('')+'<span class="rtag g">⏱ '+escH(trVal(r.dur))+'</span><span class="rtag">'+escH(trVal(r.type))+'</span>'+(r.city?'<span class="rtag">📍 '+escH(trVal(r.city))+'</span>':'')+'</div>'+'<div class="rcf"><div><div class="bl2">'+t('budget')+'</div><div class="bv">'+escH(r.budget)+'</div></div>'+'<div class="rcf-r">'+(r.views>0?'<span class="vcount" style="color:var(--t3);font-size:.72rem">👁 '+r.views+'</span>':'')+'<span class="ocount">🙋 '+(r.offers>0?r.offers+' '+t('offer'):t('noOffersBadge'))+'</span>'+'<button class="ab'+(isSaved?' saved':'')+' btn-save" data-id="'+r.id+'" onclick="event.stopPropagation();window.toggleSaveCard('+r.id+',this)">'+(isSaved?t('savedBadge'):'⭐ '+t('saveAction'))+'</button>'+'<button class="ab p btn-offer" data-id="'+r.id+'" onclick="event.stopPropagation();window.offerFromCard('+r.id+')">'+t('submitOffer')+'</button>'+'</div></div></div>';}
+function makeCard(r){var isSaved=state.saved.indexOf(r.id)>-1;var mediaHtml='';if(r.media&&r.media.length>0){var firstItem=r.media[0];var isVid=firstItem.type==='video';mediaHtml='<div class="rmedia" style="position:relative;width:100%;height:160px;border-radius:12px;overflow:hidden;margin:8px 0;background:var(--s2)">'+(isVid?'<video src="'+escH(safeUrl(firstItem.url))+'" style="width:100%;height:100%;object-fit:cover" muted></video><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.25);font-size:2rem">▶️</div>':'<img src="'+escH(safeUrl(firstItem.url))+'" style="width:100%;height:100%;object-fit:cover" loading="lazy">')+(r.media.length>1?'<div style="position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.65);color:#fff;font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:20px">📷 '+r.media.length+'</div>':'')+'</div>';}return'<div class="rcard" data-id="'+r.id+'" onclick="openDetail('+r.id+')">'+'<div class="rch"><div class="av sm" style="background:'+r.grad+';cursor:pointer" onclick="event.stopPropagation();goProfile('+r.id+')">'+escH(r.av)+'</div>'+'<div class="rcm"><div class="rcn"><span style="cursor:pointer;text-underline-offset:2px" onmouseover="this.style.textDecoration=\'underline\'" onmouseout="this.style.textDecoration=\'none\'" onclick="event.stopPropagation();goProfile('+r.id+')">'+escH(r.name)+'</span>'+(r.isNew?'<span class="nbadge">'+t('newBadge')+'</span>':'')+'</div><div class="rck">'+escH(r.handle)+'</div></div>'+'<div class="rct">'+timeAgo(r.created_at)+'</div></div>'+'<div class="rtitle">'+(r.adNumber?'<a href="/request/'+Number(r.adNumber)+'" onclick="if(event.ctrlKey||event.metaKey||event.shiftKey)return true;event.preventDefault();event.stopPropagation();openDetail('+r.id+');return false;" style="color:inherit;text-decoration:none">'+escH(r.title)+'</a>':escH(r.title))+'</div>'+'<div class="rdesc">'+escH(r.desc)+'</div>'+mediaHtml+'<div class="rtags">'+r.tags.map(function(tg){return'<span class="rtag '+r.tc+'">'+escH(trVal(tg))+'</span>';}).join('')+'<span class="rtag g">⏱ '+escH(trVal(r.dur))+'</span><span class="rtag">'+escH(trVal(r.type))+'</span>'+(r.city?'<span class="rtag">📍 '+escH(trVal(r.city))+'</span>':'')+'</div>'+'<div class="rcf"><div><div class="bl2">'+t('budget')+'</div><div class="bv">'+escH(r.budget)+'</div></div>'+'<div class="rcf-r">'+(r.views>0?'<span class="vcount" style="color:var(--t3);font-size:.72rem">👁 '+r.views+'</span>':'')+'<span class="ocount">🙋 '+(r.offers>0?r.offers+' '+t('offer'):t('noOffersBadge'))+'</span>'+'<button class="ab'+(isSaved?' saved':'')+' btn-save" data-id="'+r.id+'" onclick="event.stopPropagation();window.toggleSaveCard('+r.id+',this)">'+(isSaved?t('savedBadge'):'⭐ '+t('saveAction'))+'</button>'+'<button class="ab p btn-offer" data-id="'+r.id+'" onclick="event.stopPropagation();window.offerFromCard('+r.id+')">'+t('submitOffer')+'</button>'+'</div></div></div>';}
 function makeFooter(){
   return (state.loggedIn ? '' : '<div class="bcta"><h3>'+t('readyToStart')+'</h3><p>'+t('ctaSubtitle')+'</p><div class="bcta-btns"><button class="btn-b" style="padding:10px 22px;font-size:.84rem;border-radius:9px" onclick="openComp()">'+t('postFree')+'</button><button class="btn-p" style="padding:10px 22px;font-size:.84rem;border-radius:9px" onclick="openAuth(\'register\')">'+t('startEarning')+'</button></div></div>')
   + '<div class="feed-footer">'
@@ -1722,11 +1709,7 @@ function makeFooter(){
   + '</div>';
 }
 function timeAgo(d){var s=Math.floor((Date.now()-new Date(d))/1000);if(window.currentLang==='en'){if(s<60)return'now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago';}if(s<60)return'الآن';if(s<3600)return'منذ '+Math.floor(s/60)+' دقيقة';if(s<86400)return'منذ '+Math.floor(s/3600)+' ساعة';return'منذ '+Math.floor(s/86400)+' يوم';}
-function isProviderOnline(lastSeen){
-  if(!lastSeen) return false;
-  var minutesAgo = (Date.now() - new Date(lastSeen).getTime()) / 60000;
-  return minutesAgo <= 5;
-}
+
 
 // ====== تنبيهات الفئة: المستخدم يحفظ فئة، ويصله إشعار عند نشر طلب جديد بها ======
 var myCategoryAlerts = []; // قائمة الفئات التي اشترك المستخدم بتنبيهاتها (تُحمَّل بعد تسجيل الدخول)
@@ -1822,7 +1805,7 @@ function buildFeedQuery(forCount){
   // forCount=true: نفس الفلاتر لكن عدّ فقط داخل القاعدة (count exact, head:true) — لا يجلب أي صفوف
   var q = (forCount
     ? sb.from('requests').select('id',{count:'exact',head:true})
-    : sb.from('requests').select('*, profiles(full_name,username,avatar_color,avatar_letter)'))
+    : sb.from('requests').select(REQUEST_PUBLIC_COLUMNS + ', profiles(full_name,username,avatar_color,avatar_letter)'))
     .eq('status','open');
   if(state.activeTab==='nooffers'){
     q = q.eq('offers_count', 0);
@@ -1849,7 +1832,7 @@ function buildFeedQuery(forCount){
       // كل كلمة تُطابق العنوان أو الوصف أو الفئة — الكلمات مجتمعة بمنطق OR (أي كلمة كافية لإظهار النتيجة)
       var orParts = [];
       words.forEach(function(word){
-        var safe = word.replace(/[%,]/g,''); // تنظيف بسيط من رموز قد تكسر الاستعلام
+        var safe = word.replace(/[%,()"\\*]/g,''); // تنظيف بسيط من رموز قد تكسر الاستعلام
         if(safe){
           orParts.push('title.ilike.%'+safe+'%');
           orParts.push('description.ilike.%'+safe+'%');
@@ -1870,11 +1853,11 @@ function buildFeedQuery(forCount){
 function mapRequestRow(r){
   var p=r.profiles||{};
   return{id:r.id,name:p.full_name||'مجهول',handle:'@'+(p.username||'user'),av:(p.full_name||'م')[0],
-    grad:p.avatar_color||'linear-gradient(135deg,#7f1d3d,#c9a227)',time:timeAgo(r.created_at),
+    grad:safeColor(p.avatar_color)||'linear-gradient(135deg,#7f1d3d,#c9a227)',time:timeAgo(r.created_at),
     urgent:r.is_urgent||false,isNew:(Date.now()-new Date(r.created_at))<3600000,
     title:r.title,desc:r.description||'',tags:[r.category],cat:r.category,tc:'',userId:r.user_id,adNumber:r.ad_number,
     budget:r.budget_text||'يُحدد',dur:r.duration||'مرن',type:r.work_type||'عن بُعد',city:r.city||'',phone:r.contact_phone||'',
-    offers:r.offers_count||0,views:r.views_count||0,ts:new Date(r.created_at).getTime(),created_at:r.created_at,lastBump:r.created_at,media:r.media_urls||[]};
+    offers:r.offers_count||0,views:r.views_count||0,ts:new Date(r.created_at).getTime(),created_at:r.created_at,lastBump:r.created_at,media:safeMedia(r.media_urls)};
 }
 
 // ===== الأكثر طلباً من قاعدة البيانات الفعلية =====
@@ -1897,7 +1880,7 @@ async function loadHotCategories(){
 }
 
 // كاش محلي لآخر 3 تركيبات فلاتر استُخدمت — يرسم فورًا آخر نسخة معروفة بدل هيكل التحميل، لتفادي "ومضة" التحميل في كل فتح/تحديث
-var FEED_CACHE_KEY = 'alagat_feed_cache_v2';
+var FEED_CACHE_KEY = 'alagat_feed_cache_v3';
 var FEED_CACHE_MAX_AGE_MS = 6 * 3600 * 1000; // 6 ساعات — بعدها يُعتبر الكاش قديم جداً ويُتجاهل
 var FEED_CACHE_MAX_ENTRIES = 3;
 // البحث النصي الحر يُستثنى من الكاش (تركيبات غير محدودة عمليًا، تخزينها بلا فايدة)
@@ -2181,15 +2164,15 @@ function setupOwnerControls(requestId, r){
     bumpBtn.onclick = async function(){
       if(bumpBtn.disabled) return;
       try{
-        var nowIso = new Date().toISOString();
-        var {data:updatedBumpRows, error} = await sb.from('requests').update({ created_at: nowIso }).eq('id', requestId).select('id');
-        if(error){ hToast('⚠️ تعذر التحديث الآن'); return; }
-        if(!updatedBumpRows || !updatedBumpRows.length){
-          console.error('bumpBtn: update affected 0 rows');
-          logErrorToServer('bumpBtn: update affected 0 rows for request ' + requestId, null);
-          hToast('⚠️ تعذر التحديث، تأكد أنك صاحب هذا الطلب');
+        // الفحص والتحديث على الخادم (bump_request: مالك الطلب + 24 ساعة) — migration 0008
+        var {data:bumpedAt, error} = await sb.rpc('bump_request', { p_request_id: requestId });
+        if(error){
+          if(/BUMP_COOLDOWN/.test(error.message||'')) hToast('⚠️ يمكنك التحديث مرة كل 24 ساعة');
+          else if(/NOT_OWNER/.test(error.message||'')) hToast('⚠️ تعذر التحديث، تأكد أنك صاحب هذا الطلب');
+          else hToast('⚠️ تعذر التحديث الآن');
           return;
         }
+        var nowIso = bumpedAt || new Date().toISOString();
         hToast('✓ تم تحديث الإعلان، أصبح الآن مع الطلبات الجديدة');
         lastBump = nowIso;
         remaining = BUMP_COOLDOWN_MS;
@@ -2228,8 +2211,8 @@ function renderEditMediaPreview(){
     var item = document.createElement('div');
     item.style.cssText = 'position:relative;width:64px;height:64px;border-radius:10px;overflow:hidden;background:var(--s2);border:1px solid var(--b);flex-shrink:0';
     item.innerHTML = m.type==='video'
-      ? '<video src="'+m.url+'" style="width:100%;height:100%;object-fit:cover"></video><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.3);font-size:1.2rem">🎬</div>'
-      : '<img src="'+m.url+'" style="width:100%;height:100%;object-fit:cover">';
+      ? '<video src="'+escH(safeUrl(m.url))+'" style="width:100%;height:100%;object-fit:cover"></video><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.3);font-size:1.2rem">🎬</div>'
+      : '<img src="'+escH(safeUrl(m.url))+'" style="width:100%;height:100%;object-fit:cover">';
     var removeBtn = document.createElement('div');
     removeBtn.textContent = '✕';
     removeBtn.style.cssText = 'position:absolute;top:2px;right:2px;background:rgba(0,0,0,.6);color:#fff;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.6rem;cursor:pointer';
@@ -2516,8 +2499,8 @@ function renderSimilarRequests(current){
   grid.innerHTML = matches.map(function(x){
     var thumb = (x.media && x.media.length>0) ? x.media[0].url : '';
     var imgHtml = thumb
-      ? '<img src="'+thumb+'" style="width:100%;height:90px;object-fit:cover;border-radius:10px;margin-bottom:6px" loading="lazy">'
-      : '<div style="width:100%;height:90px;border-radius:10px;margin-bottom:6px;background:'+x.grad+';display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:#fff">'+(x.av||'📋')+'</div>';
+      ? '<img src="'+escH(safeUrl(thumb))+'" style="width:100%;height:90px;object-fit:cover;border-radius:10px;margin-bottom:6px" loading="lazy">'
+      : '<div style="width:100%;height:90px;border-radius:10px;margin-bottom:6px;background:'+x.grad+';display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:#fff">'+escH(x.av||'📋')+'</div>';
     return '<div onclick="openDetail('+x.id+')" style="cursor:pointer">'
       + imgHtml
       + '<div style="font-size:.74rem;color:var(--t);font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">'+escH(x.title||'')+'</div>'
@@ -2582,16 +2565,12 @@ window.openDetail=async function(id){
   }
   var phoneCard = document.getElementById('detPhoneCard');
   var phoneSep = document.getElementById('detPhoneSep');
-  if(r.phone){
-    phoneCard.style.display='flex';
-    phoneSep.style.display='inline';
-    phoneCard.href='tel:'+r.phone;
-    document.getElementById('detPhone').textContent=r.phone;
-  } else {
-    phoneCard.style.display='none';
-    phoneSep.style.display='none';
-  }
-  document.getElementById('detTags').innerHTML=r.tags.map(function(tg){return'<span class="rtag '+r.tc+'">'+tg+'</span>';}).join('');
+  phoneCard.style.display='none';
+  phoneSep.style.display='none';
+  phoneCard.removeAttribute('href');
+  document.getElementById('detPhone').textContent='';
+  r.phone = '';
+  document.getElementById('detTags').innerHTML=r.tags.map(function(tg){return'<span class="rtag '+escH(r.tc)+'">'+escH(tg)+'</span>';}).join('');
   document.getElementById('detOfferBtn').onclick=function(){openOffer(id);};
   window._currentDetailId = id;
   var _dsb = document.getElementById('detSaveBtn');
@@ -2620,9 +2599,9 @@ window.openDetail=async function(id){
       galleryEl.innerHTML = '<div style="display:flex;flex-direction:column;gap:10px">' +
         r.media.map(function(m){
           if(m.type === 'video'){
-            return '<video src="'+m.url+'" controls style="width:100%;max-height:420px;border-radius:14px;object-fit:contain;background:#000"></video>';
+            return '<video src="'+escH(safeUrl(m.url))+'" controls style="width:100%;max-height:420px;border-radius:14px;object-fit:contain;background:#000"></video>';
           } else {
-            return '<img src="'+m.url+'" loading="lazy" style="width:100%;max-height:420px;border-radius:14px;object-fit:contain;background:var(--s2);cursor:pointer" onclick="openImagePreview(\''+m.url+'\')">';
+            return '<img src="'+escH(safeUrl(m.url))+'" loading="lazy" style="width:100%;max-height:420px;border-radius:14px;object-fit:contain;background:var(--s2);cursor:pointer" onclick="openImagePreview(\''+escH(safeUrl(m.url))+'\')">';
           }
         }).join('') +
       '</div>';
@@ -2636,7 +2615,20 @@ window.openDetail=async function(id){
   if(!arguments[1] && r.adNumber){ navigateTo('/request/' + r.adNumber); }
 
   // فحص هوية المستخدم مرة واحدة فقط (بدل مرتين منفصلتين) — تُستخدم في لوحة المالك وفي عرض أرقام الجوال أدناه
-  var _curUserPromise = sbGetUser();
+  var _curUserPromise = sbGetUser().then(async function(user){
+    if(!user) return null;
+    var phoneRes = await sb.from('requests').select('contact_phone').eq('id', r.id).maybeSingle();
+    if(!phoneRes.error && phoneRes.data && String(window._currentDetailId) === sid){
+      r.phone = phoneRes.data.contact_phone || '';
+      if(r.phone){
+        phoneCard.style.display='flex';
+        phoneSep.style.display='inline';
+        phoneCard.href='tel:'+r.phone.replace(/[^+0-9]/g,'');
+        document.getElementById('detPhone').textContent=r.phone;
+      }
+    }
+    return user;
+  });
 
   // إظهار لوحة تحكم صاحب الطلب إذا كان المستخدم الحالي هو المالك
   (async function(){
@@ -2674,7 +2666,7 @@ window.openDetail=async function(id){
   // جلب أحدث 100 عرض + العدد الحقيقي الكامل بالتوازي (العدّ head:true لا يجلب صفوفاً)
   var offersRes = await Promise.all([
     sb.from('offers')
-      .select('id,offer_text,price,duration,created_at,provider_id,status,provider:profiles!provider_id(full_name,username,avatar_color,rating,deals_count,last_seen)')
+      .select('id,offer_text,price,duration,created_at,provider_id,status,provider:profiles!provider_id(full_name,username,avatar_color,rating,deals_count)')
       .eq('request_id', sid)
       .order('created_at',{ascending:false})
       .limit(100),
@@ -2705,7 +2697,7 @@ window.openDetail=async function(id){
   list.forEach(function(o){
     var p=o.provider||{};
     var letter=(p.full_name||'م')[0];
-    var grad=p.avatar_color||'linear-gradient(135deg,#7f1d3d,#c9a227)';
+    var grad=safeColor(p.avatar_color)||'linear-gradient(135deg,#7f1d3d,#c9a227)';
     var rating=p.rating||0;
     var stars='★'.repeat(Math.round(rating))+'☆'.repeat(5-Math.round(rating));
     var offPhone = phoneMap[o.id];
@@ -2713,11 +2705,11 @@ window.openDetail=async function(id){
     oh+='<div style="background:var(--s2);border:1px solid '+(isAccepted?'#22c55e':'var(--b)')+';border-radius:13px;padding:13px;margin-bottom:10px'+(isAccepted?';box-shadow:0 0 0 1px rgba(34,197,94,.15)':'')+'">'
       // رأس مصغّر: أفاتار صغير + اسم بخط عادي + الوقت
       +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:9px">'
-        +'<div style="width:28px;height:28px;border-radius:50%;background:'+grad+';display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex-shrink:0;font-size:.72rem;cursor:pointer" onclick="openUserProfile(\''+o.provider_id+'\')">'+letter+'</div>'
+        +'<div style="width:28px;height:28px;border-radius:50%;background:'+grad+';display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex-shrink:0;font-size:.72rem;cursor:pointer" onclick="openUserProfile(\''+o.provider_id+'\')">'+escH(letter)+'</div>'
         +'<div style="flex:1;min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap">'
           +'<span style="font-weight:600;font-size:.78rem;color:var(--t2);cursor:pointer" onclick="openUserProfile(\''+o.provider_id+'\')">'+escH(p.full_name||'مجهول')+'</span>'
           +'<span style="font-size:.7rem;color:#fbbf24;white-space:nowrap">'+stars+'</span>'
-          +(isProviderOnline(p.last_seen) ? '<span style="font-size:.66rem;color:#22c55e;font-weight:700;white-space:nowrap">🟢 متصل الآن</span>' : '')
+
           +(isAccepted ? '<span style="font-size:.68rem;font-weight:800;color:#22c55e;background:rgba(34,197,94,.12);padding:2px 8px;border-radius:20px">✓ مقبول</span>' : '')
         +'</div>'
         +'<div style="font-size:.68rem;color:var(--t3);flex-shrink:0">'+timeAgo(o.created_at)+'</div>'
@@ -2752,10 +2744,10 @@ window.openDetail=async function(id){
 function renderOfferReplyRow(rep, offerId, curUser){
   var rp = rep.profiles || {};
   var letter = (rp.full_name||'م')[0];
-  var grad = rp.avatar_color || 'linear-gradient(135deg,#7f1d3d,#c9a227)';
+  var grad = safeColor(rp.avatar_color)|| 'linear-gradient(135deg,#7f1d3d,#c9a227)';
   var isMine = curUser && curUser.id === rep.user_id;
   return '<div style="display:flex;gap:8px;align-items:flex-start">'
-    +'<div style="width:22px;height:22px;border-radius:50%;background:'+grad+';display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:.62rem;flex-shrink:0">'+letter+'</div>'
+    +'<div style="width:22px;height:22px;border-radius:50%;background:'+grad+';display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:.62rem;flex-shrink:0">'+escH(letter)+'</div>'
     +'<div style="flex:1;background:var(--s1);border-radius:8px;padding:6px 10px">'
       +'<div style="display:flex;align-items:center;justify-content:space-between;gap:6px">'
         +'<div style="font-size:.72rem;font-weight:700;color:var(--t2)">'+escH(rp.full_name||'مستخدم')+' <span style="font-weight:400;color:var(--t3)">· '+timeAgo(rep.created_at)+'</span></div>'
@@ -2882,7 +2874,7 @@ function doLoginUI(showWelcome){
   sb.auth.getUser().then(function(res){
     if(!res.data||!res.data.user) return;
     var uid = res.data.user.id;
-    sb.from('profiles').select('*').eq('id',uid).single().then(function(r){
+    sb.from('profiles').select('id,username,full_name,avatar_color,avatar_letter,tagline,city,work_type,rating,deals_count,followers_count,is_provider,created_at').eq('id',uid).single().then(function(r){
       if(!r.data) return;
       var p = r.data;
       var letter = (p.full_name||'م')[0];
@@ -3155,11 +3147,7 @@ document.getElementById('doRegister').onclick=async function(){
     var result = await sbRegister(email, pass, name, username);
     if(result.error){
       var msg = result.error.message || '';
-      if(msg === 'EMAIL_ALREADY_REGISTERED'){
-        hToast('❌ هذا البريد مسجّل بالفعل — سجّل الدخول أو استخدم "نسيت كلمة المرور"');
-      } else if(msg.indexOf('already registered') > -1 || msg.indexOf('User already') > -1){
-        hToast('❌ هذا البريد مسجّل بالفعل — سجّل الدخول أو استخدم "نسيت كلمة المرور"');
-      } else if(msg.indexOf('duplicate') > -1 || msg.indexOf('unique') > -1){
+      if(msg.indexOf('duplicate') > -1 || msg.indexOf('unique') > -1){
         hToast('❌ اسم المستخدم هذا محجوز، جرّب اسماً آخر');
       } else {
         hToast('❌ ' + msg);
@@ -3168,7 +3156,7 @@ document.getElementById('doRegister').onclick=async function(){
     }
     document.getElementById('authModal').classList.remove('open');
     openOtpModal(email);
-    hToast('📧 أرسلنا رمز تفعيل إلى بريدك');
+    hToast('إذا كان البريد مؤهلاً للتسجيل، ستصلك تعليمات التفعيل. يمكنك أيضاً تسجيل الدخول أو استعادة كلمة المرور.');
     // اطلب من المتصفح يعرض نافذة "حفظ كلمة المرور؟" الأصلية
     if(window.PasswordCredential){
       try{
@@ -3225,7 +3213,7 @@ document.getElementById('resendOtp').onclick=async function(){
     hToast('جاري إعادة إرسال الرمز...');
     var result = await sbResendOtp(email);
     if(result.error){ hToast('❌ ' + result.error.message); return; }
-    hToast('📧 تم إرسال رمز جديد إلى بريدك');
+    hToast('إذا كان البريد مؤهلاً، ستصلك التعليمات.');
   } catch(e){
     console.error('resendOtp error:', e);
     logErrorToServer('resendOtp: ' + (e && e.message), e && e.stack);
@@ -3250,14 +3238,13 @@ document.getElementById('doRequestReset').onclick=async function(){
     hToast('جاري إرسال رمز التعيين...');
     var result = await sbRequestPasswordReset(email);
     if(result.error){
-      if(result.error.message === 'EMAIL_NOT_FOUND'){ hToast('❌ لا يوجد حساب مسجّل بهذا البريد'); }
-      else { hToast('❌ ' + result.error.message); }
+      hToast('❌ تعذر إرسال التعليمات الآن، حاول لاحقاً');
       return;
     }
     window.pendingResetEmail = email;
     document.getElementById('forgotPassModal').classList.remove('open');
     openResetPassModal(email);
-    hToast('📧 أرسلنا رمز التعيين إلى بريدك');
+    hToast('إذا كان البريد مسجلاً، ستصلك تعليمات إعادة تعيين كلمة المرور.');
   } catch(e){
     console.error('doRequestReset error:', e);
     logErrorToServer('doRequestReset: ' + (e && e.message), e && e.stack);
@@ -3318,11 +3305,10 @@ document.getElementById('resendResetOtp').onclick=async function(){
     hToast('جاري إعادة إرسال الرمز...');
     var result = await sbRequestPasswordReset(email);
     if(result.error){
-      if(result.error.message === 'EMAIL_NOT_FOUND'){ hToast('❌ لا يوجد حساب مسجّل بهذا البريد'); }
-      else { hToast('❌ ' + result.error.message); }
+      hToast('❌ تعذر إرسال التعليمات الآن، حاول لاحقاً');
       return;
     }
-    hToast('📧 تم إرسال رمز جديد إلى بريدك');
+    hToast('إذا كان البريد مؤهلاً، ستصلك التعليمات.');
   } catch(e){
     console.error('resendResetOtp error:', e);
     logErrorToServer('resendResetOtp: ' + (e && e.message), e && e.stack);
@@ -3385,7 +3371,7 @@ document.getElementById('si-saved').onclick=async function(){if(!state.loggedIn)
   // جلب المحفوظات من القاعدة مباشرة — فلترة الفيد المحمّل كانت تُخفي أي محفوظ خارج الصفحة الحالية
   try{
     var savedRes = await sb.from('requests')
-      .select('*, profiles(full_name,username,avatar_color,avatar_letter)')
+      .select(REQUEST_PUBLIC_COLUMNS + ', profiles(full_name,username,avatar_color,avatar_letter)')
       .in('id', state.saved)
       .order('created_at',{ascending:false})
       .limit(100);
@@ -3475,13 +3461,15 @@ async function uploadOneMediaFile(file, userId, index){
   var fileToUpload = await compressImageFile(file);
   async function attempt(){
     try{
+      var _sess = await sb.auth.getSession();
+      var _tok = _sess && _sess.data && _sess.data.session ? _sess.data.session.access_token : '';
       var res = await fetch('/api/upload-to-r2', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/octet-stream',
+          'Authorization': 'Bearer ' + _tok,
           'x-file-name': fileToUpload.name,
-          'x-file-type': fileToUpload.type || 'application/octet-stream',
-          'x-user-id': userId
+          'x-file-type': fileToUpload.type || 'application/octet-stream'
         },
         body: fileToUpload
       });
@@ -3644,7 +3632,10 @@ window.submitAfterTerms = async function(){
 };
 
 // ====== إشعار المشتركين بتنبيهات هذي الفئة بطلب جديد ======
+// الإشعارات تُنشأ الآن على الخادم عبر مشغّلات قاعدة البيانات (migration 0010) — لا إدراج من المتصفح
+function _noClientNotif(){ return Promise.resolve({error:null}); }
 async function notifyCategoryAlertSubscribers(category, title, requestId){
+  return; // يتم عبر المشغّل notify_on_request_insert
   if(!category || !requestId) return;
   try{
     // حد أقصى احترازي (2000 مشترك) — يمنع سحب قائمة ضخمة جداً لو صار فئة مشهورة جداً مستقبلاً
@@ -3672,7 +3663,7 @@ async function notifyCategoryAlertSubscribers(category, title, requestId){
     var BATCH_SIZE = 200;
     for(var i=0; i<notifs.length; i+=BATCH_SIZE){
       var batch = notifs.slice(i, i+BATCH_SIZE);
-      var {error} = await sb.from('notifications').insert(batch);
+      var {error} = await _noClientNotif(batch);
       if(error){ console.error('notifyCategoryAlertSubscribers insert error (batch '+(i/BATCH_SIZE)+'):', error); logErrorToServer('notifyCategoryAlertSubscribers insert: ' + error.message, null); }
     }
   } catch(e){
@@ -3703,7 +3694,7 @@ document.getElementById('submitOffer').onclick=async function(){
     // إشعار لصاحب الطلب
     var req = reqs.find(function(x){return x.id===state.currentOfferId;});
     if(req && req.userId){
-      var {error:notifErr} = await sb.from('notifications').insert({
+      var {error:notifErr} = await _noClientNotif({
         user_id: req.userId,
         type: 'offer',
         title: 'عرض جديد على طلبك',
@@ -3821,7 +3812,7 @@ function handleSharedRequestLink(){
     openDetail(existing.id);
     return;
   }
-  sb.from('requests').select('*, profiles(full_name,username,avatar_color,avatar_letter)').eq('id', reqId).single()
+  sb.from('requests').select(REQUEST_PUBLIC_COLUMNS + ', profiles(full_name,username,avatar_color,avatar_letter)').eq('id', reqId).single()
     .then(function(res){
       if(res.error || !res.data){
         hToast('⚠️ الطلب غير موجود أو تم حذفه');
@@ -3862,7 +3853,7 @@ async function loadProfileReviews(userId){
     revs.forEach(function(r){
       var p=profs[r.reviewer_id]||{};
       var nm=p.full_name||'مستخدم';
-      var grad=p.avatar_color||'linear-gradient(135deg,#7f1d3d,#c9a227)';
+      var grad=safeColor(p.avatar_color)||'linear-gradient(135deg,#7f1d3d,#c9a227)';
       var letter=p.avatar_letter||nm.charAt(0);
       var stars='<span style="color:var(--ac);letter-spacing:1px">'+'★'.repeat(r.rating)+'</span><span style="color:var(--t3);letter-spacing:1px">'+'☆'.repeat(Math.max(0,5-r.rating))+'</span>';
       var reqLine='';
@@ -3887,7 +3878,7 @@ async function loadProfileReviews(userId){
 async function loadProfileData(userId){
   loadProfileReviews(userId);
   var _both = await Promise.all([
-    sb.from('requests').select('*').eq('user_id',userId).order('created_at',{ascending:false}).limit(20),
+    sb.from('requests').select(REQUEST_PUBLIC_COLUMNS).eq('user_id',userId).order('created_at',{ascending:false}).limit(20),
     sb.from('offers').select('id,price,status,created_at,request:requests(title,budget_text)').eq('provider_id',userId).order('created_at',{ascending:false}).limit(20)
   ]);
   var r1 = _both[0], r2 = _both[1];
@@ -4037,7 +4028,7 @@ document.addEventListener('click', async function(e){
       return;
     }
     if(providerId){
-      var {error:notifErr2} = await sb.from('notifications').insert({
+      var {error:notifErr2} = await _noClientNotif({
         user_id: providerId,
         type: 'offer_accepted',
         title: 'تم قبول عرضك! 🎉',
@@ -4100,7 +4091,7 @@ window.submitRating=async function(){
     hToast('✓ شكراً! تم إرسال تقييمك ('+currentRating+' نجوم)');
     // تحديث متوسط التقييم (RPC) + إشعار صاحب التقييم — مستقلان عن بعض، يشتغلان بالتوازي بالخلفية بدون تعطيل واجهة المستخدم
     var _avgPromise = sb.rpc('update_provider_rating', { p_provider: profileChatReceiverId });
-    var _notifPromise = sb.from('notifications').insert({
+    var _notifPromise = _noClientNotif({
       user_id: profileChatReceiverId,
       type: 'review',
       title: 'تقييم جديد',
@@ -4178,7 +4169,7 @@ window.sendProfileMsg = async function(){
     msgs.scrollTop = msgs.scrollHeight;
     hToast('✓ تم إرسال الرسالة');
     // إشعار للمستلم — لا داعي لانتظاره، الرسالة نفسها وصلت أصلاً
-    sb.from('notifications').insert({user_id:profileChatReceiverId, type:'msgs', title:'رسالة جديدة', body:'أرسل لك شخص رسالة جديدة', is_read:false}).then(function(res){
+    _noClientNotif({user_id:profileChatReceiverId, type:'msgs', title:'رسالة جديدة', body:'أرسل لك شخص رسالة جديدة', is_read:false}).then(function(res){
       if(res.error){ console.error('sendProfileMsg notification error:', res.error); logErrorToServer('sendProfileMsg notification: ' + res.error.message, null); }
     });
   } catch(e){
@@ -4270,7 +4261,7 @@ async function loadConversations(){
       .or('sender_id.eq.'+user.id+',receiver_id.eq.'+user.id)
       .order('created_at',{ascending:false})
       .limit(300), // آخر 300 رسالة تكفي لبناء قائمة المحادثات النشطة — منع جلب غير محدود
-    sb.from('profiles').select('hidden_conversations').eq('id',user.id).maybeSingle()
+    sb.rpc('get_my_hidden_conversations').then(function(r){ return {data:{hidden_conversations:r.data}, error:r.error}; })
   ]);
   var data = _both[0].data;
   var profRow = _both[1].data;
@@ -4497,11 +4488,11 @@ function renderConvList(list, myId){
   list.forEach(function(c){
     var p=c.other;
     var letter=(p.full_name||'م')[0];
-    var grad=p.avatar_color||'linear-gradient(135deg,#7f1d3d,#c9a227)';
+    var grad=safeColor(p.avatar_color)||'linear-gradient(135deg,#7f1d3d,#c9a227)';
     var preview=c.lastMsg.content.length>40?c.lastMsg.content.substring(0,40)+'...':c.lastMsg.content;
     var unread=!c.lastMsg.is_read && c.lastMsg.sender_id===p.id;
-    html+='<div class="conv-item" onclick="window.openChatWith(\''+p.id+'\',\''+escJ(p.full_name||'')+'\',\''+grad+'\',\''+letter+'\')">'
-      +'<div class="conv-av" style="background:'+grad+'">'+letter+'</div>'
+    html+='<div class="conv-item" onclick="window.openChatWith(\''+p.id+'\',\''+escJ(p.full_name||'')+'\',\''+grad+'\',\''+escJ(letter)+'\')">'
+      +'<div class="conv-av" style="background:'+grad+'">'+escH(letter)+'</div>'
       +'<div class="conv-body">'
         +'<div class="conv-top"><span class="conv-name">'+escH(p.full_name||t('unknownUser'))+'</span><span class="conv-time">'+timeAgo(c.lastMsg.created_at)+'</span></div>'
         +'<div class="conv-preview'+(unread?' unread-txt':'')+'">'+escH(preview)+'</div>'
@@ -4514,7 +4505,7 @@ function renderConvList(list, myId){
 }
 
 function escJ(s){ return String(s).replace(/['"\\/]/g,''); }
-function escH(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escH(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 
 // مراسلة صاحب الطلب من شبكة الإجراءات في صفحة التفاصيل
 // ترجمة الطلب للإنجليزية (مع كاش من السيرفر) — تبديل بين الأصل والمترجم
@@ -4572,7 +4563,7 @@ window.openChatWith = async function(uid, name, grad, letter, reqCtx){
   stopChatListener();
   currentReceiverId = uid;
   var avEl=document.getElementById('chAv');
-  avEl.style.background=grad; avEl.innerHTML=letter+'<div class="ch-av-dot"></div>';
+  avEl.style.background=grad; avEl.innerHTML=escH(letter)+'<div class="ch-av-dot"></div>';
   document.getElementById('chName').textContent=name;
   document.getElementById('chStat').textContent='';
   // شريط مرجع الطلب: يظهر فقط لما تُفتح المحادثة بسياق طلب معين، والنقر عليه يفتح صفحة الطلب
@@ -4622,9 +4613,9 @@ window.openChatWith = async function(uid, name, grad, letter, reqCtx){
       var checkmark=isMe?' <span style="color:#e0b83a">✓✓</span>':'';
       if(m.attachment_url){
         if(m.attachment_type==='image'){
-          d.innerHTML='<div class="bbl-txt"><img src="'+m.attachment_url+'" style="max-width:200px;max-height:200px;border-radius:10px;display:block;cursor:pointer" onclick="openImagePreview(\''+m.attachment_url+'\')"></div><div class="bbl-meta">'+timeAgo(m.created_at)+checkmark+'</div>';
+          d.innerHTML='<div class="bbl-txt"><img src="'+escH(safeUrl(m.attachment_url))+'" style="max-width:200px;max-height:200px;border-radius:10px;display:block;cursor:pointer" onclick="openImagePreview(\''+escH(safeUrl(m.attachment_url))+'\')"></div><div class="bbl-meta">'+timeAgo(m.created_at)+checkmark+'</div>';
         } else {
-          d.innerHTML='<div class="bbl-txt"><a href="'+m.attachment_url+'" target="_blank" style="color:inherit;text-decoration:none;display:flex;align-items:center;gap:8px"><span style="font-size:1.4rem">📄</span><span style="font-size:.82rem;word-break:break-all">'+escH(m.attachment_name||'ملف')+'</span></a></div><div class="bbl-meta">'+timeAgo(m.created_at)+checkmark+'</div>';
+          d.innerHTML='<div class="bbl-txt"><a href="'+escH(safeUrl(m.attachment_url))+'" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;display:flex;align-items:center;gap:8px"><span style="font-size:1.4rem">📄</span><span style="font-size:.82rem;word-break:break-all">'+escH(m.attachment_name||'ملف')+'</span></a></div><div class="bbl-meta">'+timeAgo(m.created_at)+checkmark+'</div>';
         }
       } else {
         d.innerHTML='<div class="bbl-txt">'+escH(m.content)+'</div><div class="bbl-meta">'+timeAgo(m.created_at)+checkmark+'</div>';
@@ -4661,9 +4652,9 @@ window.openChatWith = async function(uid, name, grad, letter, reqCtx){
           d.className='bbl them';
           if(m.attachment_url){
             if(m.attachment_type==='image'){
-              d.innerHTML='<div class="bbl-txt"><img src="'+m.attachment_url+'" style="max-width:200px;max-height:200px;border-radius:10px;display:block;cursor:pointer" onclick="openImagePreview(\''+m.attachment_url+'\')"></div><div class="bbl-meta">'+timeAgo(m.created_at)+'</div>';
+              d.innerHTML='<div class="bbl-txt"><img src="'+escH(safeUrl(m.attachment_url))+'" style="max-width:200px;max-height:200px;border-radius:10px;display:block;cursor:pointer" onclick="openImagePreview(\''+escH(safeUrl(m.attachment_url))+'\')"></div><div class="bbl-meta">'+timeAgo(m.created_at)+'</div>';
             } else {
-              d.innerHTML='<div class="bbl-txt"><a href="'+m.attachment_url+'" target="_blank" style="color:inherit;text-decoration:none;display:flex;align-items:center;gap:8px"><span style="font-size:1.4rem">📄</span><span style="font-size:.82rem;word-break:break-all">'+escH(m.attachment_name||'ملف')+'</span></a></div><div class="bbl-meta">'+timeAgo(m.created_at)+'</div>';
+              d.innerHTML='<div class="bbl-txt"><a href="'+escH(safeUrl(m.attachment_url))+'" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;display:flex;align-items:center;gap:8px"><span style="font-size:1.4rem">📄</span><span style="font-size:.82rem;word-break:break-all">'+escH(m.attachment_name||'ملف')+'</span></a></div><div class="bbl-meta">'+timeAgo(m.created_at)+'</div>';
             }
           } else {
             d.innerHTML='<div class="bbl-txt">'+escH(m.content)+'</div><div class="bbl-meta">'+timeAgo(m.created_at)+'</div>';
@@ -4702,9 +4693,9 @@ window.handleChatFileSelect = async function(input){
   try{
     hToast('⏳ جاري رفع الملف...');
 
-    var ext = file.name.split('.').pop();
-    var fileName = user.id + '_' + Date.now() + '.' + ext;
-    var filePath = fileName;
+    var ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8) || 'bin';
+    var _rnd = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now() + '-' + Math.random().toString(36).slice(2));
+    var filePath = user.id + '/' + _rnd + '.' + ext; // مجلد باسم المستخدم + اسم عشوائي (تمهيداً لسياسة Storage)
 
     var {data:uploadData, error:uploadError} = await sb.storage.from('chat-attachments').upload(filePath, file);
     if(uploadError){ hToast('❌ فشل رفع الملف'); input.value=''; return; }
@@ -4731,7 +4722,7 @@ window.handleChatFileSelect = async function(input){
     hToast('✓ تم إرسال الملف');
     input.value='';
 
-    var {error:notifErr5} = await sb.from('notifications').insert({user_id:currentReceiverId,type:'msgs',title:'رسالة جديدة',body:'أرسل لك شخص ملفاً',is_read:false});
+    var {error:notifErr5} = await _noClientNotif({user_id:currentReceiverId,type:'msgs',title:'رسالة جديدة',body:'أرسل لك شخص ملفاً',is_read:false});
     if(notifErr5){ console.error('handleChatFileSelect notification error:', notifErr5); logErrorToServer('handleChatFileSelect notification: ' + notifErr5.message, null); }
   } catch(e){
     console.error('handleChatFileSelect error:', e);
@@ -4757,7 +4748,7 @@ window.sendChatMsg = async function(){
     var d=document.createElement('div'); d.className='bbl me';
     d.innerHTML='<div class="bbl-txt">'+escH(txt)+'</div><div class="bbl-meta">'+time+' <span style="color:#e0b83a">✓</span></div>';
     body.appendChild(d); body.scrollTop=body.scrollHeight; if(body.lastElementChild) body.lastElementChild.scrollIntoView({block:'end'});
-    var {error:notifErr6} = await sb.from('notifications').insert({user_id:currentReceiverId,type:'msgs',title:'رسالة جديدة',body:'أرسل لك شخص رسالة جديدة',is_read:false});
+    var {error:notifErr6} = await _noClientNotif({user_id:currentReceiverId,type:'msgs',title:'رسالة جديدة',body:'أرسل لك شخص رسالة جديدة',is_read:false});
     if(notifErr6){ console.error('sendChatMsg notification error:', notifErr6); logErrorToServer('sendChatMsg notification: ' + notifErr6.message, null); }
   } catch(e){
     console.error('sendChatMsg error:', e);
@@ -4882,7 +4873,7 @@ window.readNotif=async function(id){
           if(reqRow && reqRow.user_id){
             var {data:ownerP} = await sb.from('profiles').select('full_name,avatar_color,avatar_letter').eq('id', reqRow.user_id).single();
             var oName = ownerP ? (ownerP.full_name||'') : '';
-            var oGrad = ownerP ? (ownerP.avatar_color||'linear-gradient(135deg,#7f1d3d,#c9a227)') : 'linear-gradient(135deg,#7f1d3d,#c9a227)';
+            var oGrad = ownerP ? (safeColor(ownerP.avatar_color)||'linear-gradient(135deg,#7f1d3d,#c9a227)') : 'linear-gradient(135deg,#7f1d3d,#c9a227)';
             var oLetter = ownerP ? (ownerP.avatar_letter||(oName?oName[0]:'م')) : 'م';
             goMessages();
             await window.openChatWith(reqRow.user_id, oName, oGrad, oLetter, {reqId: offerRow.request_id, reqTitle: reqRow.title||''});
@@ -4896,7 +4887,7 @@ window.readNotif=async function(id){
         try{
           var {data:senderProfile} = await sb.from('profiles').select('full_name,avatar_color,avatar_letter').eq('id', n.related_id).single();
           var pName = senderProfile ? (senderProfile.full_name||'') : '';
-          var pGrad = senderProfile ? (senderProfile.avatar_color||'linear-gradient(135deg,#7f1d3d,#c9a227)') : 'linear-gradient(135deg,#7f1d3d,#c9a227)';
+          var pGrad = senderProfile ? (safeColor(senderProfile.avatar_color)||'linear-gradient(135deg,#7f1d3d,#c9a227)') : 'linear-gradient(135deg,#7f1d3d,#c9a227)';
           var pLetter = senderProfile ? (senderProfile.avatar_letter|| (pName?pName[0]:'م')) : 'م';
           goMessages();
           await window.openChatWith(n.related_id, pName, pGrad, pLetter);
@@ -4927,7 +4918,7 @@ async function openDetailById(requestId){
     return;
   }
   try{
-    var {data, error} = await sb.from('requests').select('*, profiles(full_name,username,avatar_color,avatar_letter)').eq('id', requestId).single();
+    var {data, error} = await sb.from('requests').select(REQUEST_PUBLIC_COLUMNS + ', profiles(full_name,username,avatar_color,avatar_letter)').eq('id', requestId).single();
     if(error || !data){
       hToast('⚠️ الطلب غير موجود أو تم حذفه');
       return;
@@ -5013,12 +5004,12 @@ window.openUserProfile = async function(userId, _fromRouter){
   window._profilePageOwnerId = userId;
   _paintProfileHeaderInstant(userId); // رسم فوري من الكاش المحلي، قبل انتظار الشبكة — يمنع ظهور "رجوع للصفر"
   // تحميل بيانات الملف
-  var {data:p} = await sb.from('profiles').select('*').eq('id', userId).maybeSingle();
+  var {data:p} = await sb.from('profiles').select('id,username,full_name,avatar_color,avatar_letter,tagline,city,work_type,rating,deals_count,followers_count,is_provider,created_at').eq('id', userId).maybeSingle();
   if(!p) return;
   _setCachedProfile(userId, p);
   var letter = (p.full_name||'م')[0];
   var avEl = document.querySelector('#profile .p-av');
-  if(avEl){ avEl.textContent = letter; avEl.style.background = p.avatar_color||'linear-gradient(135deg,#7f1d3d,#c9a227)'; }
+  if(avEl){ avEl.textContent = letter; avEl.style.background = safeColor(p.avatar_color)||'linear-gradient(135deg,#7f1d3d,#c9a227)'; }
   var nameEl = document.querySelector('#profile .profile-name');
   if(nameEl) nameEl.innerHTML = escH(p.full_name||'مستخدم') + ' <span class="p-verified">✓</span>';
   var handleEl = document.getElementById('profileHandle');
@@ -5051,7 +5042,7 @@ async function openDetailByAdNumber(adNumber, _fromRouter){
     var existing = reqs.find(function(x){ return String(x.adNumber)===String(adNumber); });
     if(existing){ _setRobotsIndexable(true); openDetail(existing.id, _fromRouter); return; }
     var {data, error} = await sb.from('requests')
-      .select('*, profiles(full_name,username,avatar_color,avatar_letter)')
+      .select(REQUEST_PUBLIC_COLUMNS + ', profiles(full_name,username,avatar_color,avatar_letter)')
       .eq('ad_number', adNumber).single();
     if(error || !data){
       _setRobotsIndexable(false);
@@ -5218,10 +5209,8 @@ async function sbRegister(email, password, fullName, username) {
     email, password,
     options: { data: { full_name: fullName, username } }
   });
-  // حماية تعداد البريد في Supabase ترجع مستخدماً وهمياً بلا identities إذا كان البريد مسجلاً مسبقاً
-  if (!error && data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-    return { data: null, error: { message: 'EMAIL_ALREADY_REGISTERED' } };
-  }
+  // رد موحد للحساب الجديد أو المسجل مسبقاً، دون كشف وجود البريد.
+  if(error && /already registered|User already/i.test(error.message || '')) return { data: null, error: null };
   return { data, error };
 }
 
@@ -5239,13 +5228,6 @@ async function sbResendOtp(email) {
 // نسيت كلمة المرور
 // =====================
 async function sbRequestPasswordReset(email) {
-  // فحص وجود البريد أولاً — resetPasswordForEmail ترجع نجاحاً دائماً حتى لو لم يكن الحساب موجوداً
-  try{
-    const { data: exists, error: rpcErr } = await sb.rpc('email_exists', { p_email: email });
-    if (!rpcErr && exists === false) {
-      return { data: null, error: { message: 'EMAIL_NOT_FOUND' } };
-    }
-  }catch(e){ console.warn('email_exists check failed:', e); } // عند فشل الفحص نكمل المسار الطبيعي
   const { data, error } = await sb.auth.resetPasswordForEmail(email);
   return { data, error };
 }
@@ -5306,7 +5288,7 @@ async function sbCreateOffer(requestId, text, price, duration, phone) {
     offer_text: text,
     price: price,
     duration: duration
-  }).select().single();
+  }).select('id,request_id,provider_id,offer_text,price,duration,status,created_at').single();
   if (error) return { error };
   // حفظ رقم الجوال (اختياري) بجدول منفصل محمي بـ RLS — يراه صاحب الطلب فقط
   if (phone && data && data.id) {
@@ -5327,6 +5309,10 @@ sb.auth.onAuthStateChange(async (event, session) => {
     document.querySelectorAll('.nav-av, #userAvatar').forEach(el => el.textContent = letter);
     console.log('✅ مسجل دخول:', session.user.email);
   } else if (event === 'SIGNED_OUT') {
+    document.getElementById('detPhoneCard').style.display='none';
+    document.getElementById('detPhoneCard').removeAttribute('href');
+    document.getElementById('detPhoneSep').style.display='none';
+    document.getElementById('detPhone').textContent='';
     console.log('👋 خروج');
   }
 });
@@ -5451,7 +5437,7 @@ window.openAccountMenu = async function(){
       if(p){
         var letter = (p.full_name||'م')[0];
         document.getElementById('amAvatar').textContent = letter;
-        document.getElementById('amAvatar').style.background = p.avatar_color||'linear-gradient(135deg,var(--ac),var(--ac2))';
+        document.getElementById('amAvatar').style.background = safeColor(p.avatar_color)||'linear-gradient(135deg,var(--ac),var(--ac2))';
         document.getElementById('amName').textContent = p.full_name||'مستخدم';
         document.getElementById('userAvatar').textContent = letter;
       }

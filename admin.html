@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>لوحة تحكم علاقات</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script>
 const SUPA_URL = 'https://ohkgmzwpzijxcttqytrq.supabase.co';
 const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9oa2dtendwemlqeGN0dHF5dHJxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODExNzA1ODgsImV4cCI6MjA5Njc0NjU4OH0.Qx2paUh-d7LTTHFSljt7cnoenOdzOdcno9PGobtRb_g';
@@ -582,7 +582,7 @@ setInterval(refreshOnlineNow, 15000);
 // ===== USERS =====
 async function loadUsers(){
   allUsers = await fetchAllRows(function(){
-    return sb.from('profiles').select('*').order('created_at',{ascending:false});
+    return sb.from('profiles').select('id,username,full_name,avatar_color,avatar_letter,tagline,city,work_type,rating,deals_count,followers_count,is_provider,created_at').order('created_at',{ascending:false});
   });
   renderUsers(allUsers);
 }
@@ -708,7 +708,7 @@ window.filterMsgs=function(q){
 // ===== OFFERS =====
 async function loadOffers(){
   allOffers = await fetchAllRows(function(){
-    return sb.from('offers').select('*, provider:profiles!provider_id(full_name), request:requests(title)').order('created_at',{ascending:false});
+    return sb.from('offers').select('id,request_id,provider_id,offer_text,price,duration,status,created_at, provider:profiles!provider_id(full_name), request:requests(title)').order('created_at',{ascending:false});
   });
   renderOffers(allOffers);
 }
@@ -731,7 +731,7 @@ function renderOffers(list){
 
 window.deleteOffer=function(id){
   showConfirm('حذف العرض','هل تريد حذف هذا العرض؟',async function(){
-    var res = await sb.from('offers').delete().eq('id',id).select();
+    var res = await sb.from('offers').delete().eq('id',id).select('id');
     if(res.error){ console.error('deleteOffer failed:', res.error); toast('⚠ فشل الحذف: '+(res.error.message||'خطأ غير معروف')); return; }
     if(!res.data || res.data.length===0){ toast('⚠ لم يُحذف أي صف — راجع صلاحيات RLS'); console.warn('deleteOffer: 0 rows affected. Check RLS DELETE policy on offers.'); return; }
     loadOffers(); loadStats(); toast('✓ تم حذف العرض');

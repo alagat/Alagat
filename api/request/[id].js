@@ -19,6 +19,7 @@ function loadAppHtml(){
   return _appHtmlCache;
 }
 
+// صفحة عامة بمفتاح anon: contact_phone لا يدخل الاستعلام أو HTML أو بيانات المشاركة.
 const COLUMNS = ['id','title','description','category','budget_text','duration','work_type','city','is_urgent','media_urls','created_at','ad_number','offers_count','status'].join(',');
 const REL_COLUMNS = ['ad_number','title','city','budget_text','category'].join(',');
 const REL_LIMIT = 6;
@@ -218,7 +219,8 @@ module.exports = async function handler(req, res){
     return res.status(410).send(errorPage('هذا الطلب لم يعد متاحًا','قد يكون صاحبه حذفه أو أُغلق.'));
   }
 
-  const r = rows[0];
+  const r = { ...rows[0] };
+  delete r.contact_phone; // دفاع إضافي إن اتسعت قائمة الأعمدة مستقبلاً
 
   let related = [];
   try{

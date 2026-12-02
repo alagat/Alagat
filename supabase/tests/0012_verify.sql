@@ -1,0 +1,2 @@
+-- تحقق بعد 0012: لا كتابة على بيانات المستخدمين.
+select (public.is_safe_url('https://example.com/a.jpg') and not public.is_safe_url('javascript:alert(1)') and public.is_safe_media_list('[{"url":"https://example.com/a.jpg","type":"image"}]'::jsonb) and not public.is_safe_media_list('[{"url":"x\" onerror=\"alert(1)","type":"image"}]'::jsonb) and not exists(select 1 from public.requests where not public.is_safe_media_list(media_urls)) and not exists(select 1 from public.messages where attachment_url is not null and not public.is_safe_url(attachment_url))) as ok limit 1;

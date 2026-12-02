@@ -1,0 +1,2 @@
+-- تحقق بعد 0008: لا كتابة على بيانات المستخدمين.
+select (has_function_privilege('authenticated','public.bump_request(bigint)','EXECUTE') and not has_function_privilege('anon','public.bump_request(bigint)','EXECUTE') and exists(select 1 from pg_trigger where tgname='requests_guard_update') and (select count(*) from pg_constraint where conrelid='public.requests'::regclass and conname like 'requests_%_len')=8) as ok limit 1;

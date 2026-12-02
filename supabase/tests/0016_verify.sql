@@ -1,0 +1,2 @@
+-- تحقق بعد 0016: لا كتابة على بيانات المستخدمين.
+select (not has_column_privilege('anon','public.profiles','last_seen','SELECT') and not has_column_privilege('authenticated','public.profiles','hidden_conversations','SELECT') and not has_column_privilege('authenticated','public.profiles','rating','UPDATE') and has_column_privilege('authenticated','public.profiles','full_name','UPDATE')) as ok limit 1;
