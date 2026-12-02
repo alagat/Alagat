@@ -6,7 +6,7 @@
 -- الإصلاح:
 --   * UPDATE/INSERT على أعمدة آمنة فقط (rating/deals_count/followers_count يحدّثها المشغّلات SECURITY DEFINER).
 --   * SELECT على الأعمدة العامة فقط؛ hidden_conversations عبر get_my_hidden_conversations() (0007).
---   * last_seen يبقى عاماً (الواجهة تعرضه في العروض) — قرار خصوصية في التقرير.
+--   * last_seen غير مقروء لـ anon أو authenticated؛ الواجهة لا تعرض نشاط المستخدم.
 -- ما الذي قد ينكسر: select('*') على profiles (غُيّرت في الواجهة)، admin.html وصفحات قديمة (تحقق بـ grep)،
 --   الدوال SECURITY DEFINER لا تتأثر. أي عمود جديد لن يُقرأ حتى يُمنح.
 -- الاختبار: PATCH {"rating":5} كمستخدم → 42501؛ PATCH {"full_name":"x"} → ينجح؛ GET ?select=hidden_conversations → 42501؛
@@ -20,7 +20,7 @@ grant insert (id, username, full_name, avatar_color, avatar_letter, tagline, cit
 
 revoke select on public.profiles from anon, authenticated;
 grant select (id, username, full_name, avatar_color, avatar_letter, tagline, city, work_type, rating, deals_count,
-              followers_count, is_provider, last_seen, created_at)
+              followers_count, is_provider, created_at)
   on public.profiles to anon, authenticated;
 
 -- ROLLBACK

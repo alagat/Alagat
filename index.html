@@ -1063,7 +1063,7 @@ function logErrorToServer(message, stack){
   </div>
   <div class="profile-name"> <span class="p-verified">✓</span></div>
   <div class="profile-handle" id="profileHandle">@—</div>
-  <div class="profile-lastseen">—</div>
+
   <div class="meta-row">
     <div class="meta-item"><div class="meta-val" id="profileRating">— ⭐</div><div class="meta-lbl" data-i18n="ratingLbl">تقييم</div></div>
   </div>
@@ -1331,7 +1331,7 @@ window.goProfile = async function(reqId, _fromRouter){
         var targetUserId = req.user_id;
         profileChatReceiverId = targetUserId;
         window._profilePageOwnerId = targetUserId;
-        var {data:prof} = await sb.from('profiles').select('id,username,full_name,avatar_color,avatar_letter,tagline,city,work_type,rating,deals_count,followers_count,is_provider,last_seen,created_at').eq('id',targetUserId).single();
+        var {data:prof} = await sb.from('profiles').select('id,username,full_name,avatar_color,avatar_letter,tagline,city,work_type,rating,deals_count,followers_count,is_provider,created_at').eq('id',targetUserId).single();
         if(prof) populateProfileFromDB(prof);
         loadProfileData(targetUserId);
 
@@ -1389,7 +1389,7 @@ window.goProfile = async function(reqId, _fromRouter){
     if(currentUser){
       window._profilePageOwnerId = currentUser.id;
       _paintProfileHeaderInstant(currentUser.id); // رسم فوري من الكاش المحلي، قبل انتظار الشبكة
-      var {data:prof} = await sb.from('profiles').select('id,username,full_name,avatar_color,avatar_letter,tagline,city,work_type,rating,deals_count,followers_count,is_provider,last_seen,created_at').eq('id',currentUser.id).single();
+      var {data:prof} = await sb.from('profiles').select('id,username,full_name,avatar_color,avatar_letter,tagline,city,work_type,rating,deals_count,followers_count,is_provider,created_at').eq('id',currentUser.id).single();
       if(prof) populateProfileFromDB(prof);
       loadProfileData(currentUser.id);
       document.getElementById('topActionsOwn').style.display='flex';
@@ -1496,16 +1496,6 @@ function populateProfileFromDB(p){
   if(nameEl) nameEl.innerHTML=escH(p.full_name||'مستخدم')+' <span class="p-verified">✓</span>';
   var handleEl=document.querySelector('#profile .profile-handle');
   if(handleEl) handleEl.textContent='@'+(p.username||'user');
-  var lastEl=document.querySelector('#profile .profile-lastseen');
-  if(lastEl){
-    var lastSeenDate = p.last_seen || p.created_at;
-    var minutesAgo = (Date.now() - new Date(lastSeenDate).getTime()) / 60000;
-    if(minutesAgo <= 5){
-      lastEl.innerHTML = '<span style="color:#22c55e;font-weight:700">🟢 '+t('onlineNow')+'</span>';
-    } else {
-      lastEl.textContent = t('activePrefix') + ' ' + timeAgo(lastSeenDate);
-    }
-  }
   // الإحصائيات الحقيقية
   var ratingEl=document.getElementById('profileRating');
   if(ratingEl) ratingEl.textContent=(p.rating||'0.0')+' ⭐';
@@ -1722,11 +1712,7 @@ function makeFooter(){
   + '</div>';
 }
 function timeAgo(d){var s=Math.floor((Date.now()-new Date(d))/1000);if(window.currentLang==='en'){if(s<60)return'now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago';}if(s<60)return'الآن';if(s<3600)return'منذ '+Math.floor(s/60)+' دقيقة';if(s<86400)return'منذ '+Math.floor(s/3600)+' ساعة';return'منذ '+Math.floor(s/86400)+' يوم';}
-function isProviderOnline(lastSeen){
-  if(!lastSeen) return false;
-  var minutesAgo = (Date.now() - new Date(lastSeen).getTime()) / 60000;
-  return minutesAgo <= 5;
-}
+
 
 // ====== تنبيهات الفئة: المستخدم يحفظ فئة، ويصله إشعار عند نشر طلب جديد بها ======
 var myCategoryAlerts = []; // قائمة الفئات التي اشترك المستخدم بتنبيهاتها (تُحمَّل بعد تسجيل الدخول)
@@ -2683,7 +2669,7 @@ window.openDetail=async function(id){
   // جلب أحدث 100 عرض + العدد الحقيقي الكامل بالتوازي (العدّ head:true لا يجلب صفوفاً)
   var offersRes = await Promise.all([
     sb.from('offers')
-      .select('id,offer_text,price,duration,created_at,provider_id,status,provider:profiles!provider_id(full_name,username,avatar_color,rating,deals_count,last_seen)')
+      .select('id,offer_text,price,duration,created_at,provider_id,status,provider:profiles!provider_id(full_name,username,avatar_color,rating,deals_count)')
       .eq('request_id', sid)
       .order('created_at',{ascending:false})
       .limit(100),
@@ -2726,7 +2712,7 @@ window.openDetail=async function(id){
         +'<div style="flex:1;min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap">'
           +'<span style="font-weight:600;font-size:.78rem;color:var(--t2);cursor:pointer" onclick="openUserProfile(\''+o.provider_id+'\')">'+escH(p.full_name||'مجهول')+'</span>'
           +'<span style="font-size:.7rem;color:#fbbf24;white-space:nowrap">'+stars+'</span>'
-          +(isProviderOnline(p.last_seen) ? '<span style="font-size:.66rem;color:#22c55e;font-weight:700;white-space:nowrap">🟢 متصل الآن</span>' : '')
+
           +(isAccepted ? '<span style="font-size:.68rem;font-weight:800;color:#22c55e;background:rgba(34,197,94,.12);padding:2px 8px;border-radius:20px">✓ مقبول</span>' : '')
         +'</div>'
         +'<div style="font-size:.68rem;color:var(--t3);flex-shrink:0">'+timeAgo(o.created_at)+'</div>'
@@ -2891,7 +2877,7 @@ function doLoginUI(showWelcome){
   sb.auth.getUser().then(function(res){
     if(!res.data||!res.data.user) return;
     var uid = res.data.user.id;
-    sb.from('profiles').select('id,username,full_name,avatar_color,avatar_letter,tagline,city,work_type,rating,deals_count,followers_count,is_provider,last_seen,created_at').eq('id',uid).single().then(function(r){
+    sb.from('profiles').select('id,username,full_name,avatar_color,avatar_letter,tagline,city,work_type,rating,deals_count,followers_count,is_provider,created_at').eq('id',uid).single().then(function(r){
       if(!r.data) return;
       var p = r.data;
       var letter = (p.full_name||'م')[0];
@@ -5027,7 +5013,7 @@ window.openUserProfile = async function(userId, _fromRouter){
   window._profilePageOwnerId = userId;
   _paintProfileHeaderInstant(userId); // رسم فوري من الكاش المحلي، قبل انتظار الشبكة — يمنع ظهور "رجوع للصفر"
   // تحميل بيانات الملف
-  var {data:p} = await sb.from('profiles').select('id,username,full_name,avatar_color,avatar_letter,tagline,city,work_type,rating,deals_count,followers_count,is_provider,last_seen,created_at').eq('id', userId).maybeSingle();
+  var {data:p} = await sb.from('profiles').select('id,username,full_name,avatar_color,avatar_letter,tagline,city,work_type,rating,deals_count,followers_count,is_provider,created_at').eq('id', userId).maybeSingle();
   if(!p) return;
   _setCachedProfile(userId, p);
   var letter = (p.full_name||'م')[0];
