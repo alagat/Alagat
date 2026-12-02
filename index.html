@@ -434,6 +434,8 @@ if(!window.supabase){
 const SUPA_URL = 'https://ohkgmzwpzijxcttqytrq.supabase.co';
 const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9oa2dtendwemlqeGN0dHF5dHJxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODExNzA1ODgsImV4cCI6MjA5Njc0NjU4OH0.Qx2paUh-d7LTTHFSljt7cnoenOdzOdcno9PGobtRb_g';
 const sb = supabase.createClient(SUPA_URL, SUPA_KEY);
+// لا نجلب contact_phone في الخلاصة أو الكاش؛ يطلبه المستخدم المصادق داخل التفاصيل فقط.
+const REQUEST_PUBLIC_COLUMNS = 'id,user_id,title,description,category,budget_min,budget_max,budget_text,duration,work_type,is_urgent,offers_count,status,created_at,media_urls,ad_number,city,views_count,title_en,description_en';
 // معرّفة هنا مبكراً (وليس في المقاطع اللاحقة) حتى تكون جاهزة قبل أي تهيئة — إصلاح سباق "sbGetUser is not defined"
 async function sbGetUser() {
   const { data: { user } } = await sb.auth.getUser();
@@ -1820,7 +1822,7 @@ function buildFeedQuery(forCount){
   // forCount=true: نفس الفلاتر لكن عدّ فقط داخل القاعدة (count exact, head:true) — لا يجلب أي صفوف
   var q = (forCount
     ? sb.from('requests').select('id',{count:'exact',head:true})
-    : sb.from('requests').select('*, profiles(full_name,username,avatar_color,avatar_letter)'))
+    : sb.from('requests').select(REQUEST_PUBLIC_COLUMNS + ', profiles(full_name,username,avatar_color,avatar_letter)'))
     .eq('status','open');
   if(state.activeTab==='nooffers'){
     q = q.eq('offers_count', 0);
@@ -2580,15 +2582,11 @@ window.openDetail=async function(id){
   }
   var phoneCard = document.getElementById('detPhoneCard');
   var phoneSep = document.getElementById('detPhoneSep');
-  if(r.phone){
-    phoneCard.style.display='flex';
-    phoneSep.style.display='inline';
-    phoneCard.href='tel:'+r.phone;
-    document.getElementById('detPhone').textContent=r.phone;
-  } else {
-    phoneCard.style.display='none';
-    phoneSep.style.display='none';
-  }
+  phoneCard.style.display='none';
+  phoneSep.style.display='none';
+  phoneCard.removeAttribute('href');
+  document.getElementById('detPhone').textContent='';
+  r.phone = '';
   document.getElementById('detTags').innerHTML=r.tags.map(function(tg){return'<span class="rtag '+escH(r.tc)+'">'+escH(tg)+'</span>';}).join('');
   document.getElementById('detOfferBtn').onclick=function(){openOffer(id);};
   window._currentDetailId = id;
@@ -2634,7 +2632,20 @@ window.openDetail=async function(id){
   if(!arguments[1] && r.adNumber){ navigateTo('/request/' + r.adNumber); }
 
   // فحص هوية المستخدم مرة واحدة فقط (بدل مرتين منفصلتين) — تُستخدم في لوحة المالك وفي عرض أرقام الجوال أدناه
-  var _curUserPromise = sbGetUser();
+  var _curUserPromise = sbGetUser().then(async function(user){
+    if(!user) return null;
+    var phoneRes = await sb.from('requests').select('contact_phone').eq('id', r.id).maybeSingle();
+    if(!phoneRes.error && phoneRes.data && String(window._currentDetailId) === sid){
+      r.phone = phoneRes.data.contact_phone || '';
+      if(r.phone){
+        phoneCard.style.display='flex';
+        phoneSep.style.display='inline';
+        phoneCard.href='tel:'+r.phone.replace(/[^+0-9]/g,'');
+        document.getElementById('detPhone').textContent=r.phone;
+      }
+    }
+    return user;
+  });
 
   // إظهار لوحة تحكم صاحب الطلب إذا كان المستخدم الحالي هو المالك
   (async function(){
@@ -3383,7 +3394,7 @@ document.getElementById('si-saved').onclick=async function(){if(!state.loggedIn)
   // جلب المحفوظات من القاعدة مباشرة — فلترة الفيد المحمّل كانت تُخفي أي محفوظ خارج الصفحة الحالية
   try{
     var savedRes = await sb.from('requests')
-      .select('*, profiles(full_name,username,avatar_color,avatar_letter)')
+      .select(REQUEST_PUBLIC_COLUMNS + ', profiles(full_name,username,avatar_color,avatar_letter)')
       .in('id', state.saved)
       .order('created_at',{ascending:false})
       .limit(100);
@@ -3824,7 +3835,7 @@ function handleSharedRequestLink(){
     openDetail(existing.id);
     return;
   }
-  sb.from('requests').select('*, profiles(full_name,username,avatar_color,avatar_letter)').eq('id', reqId).single()
+  sb.from('requests').select(REQUEST_PUBLIC_COLUMNS + ', profiles(full_name,username,avatar_color,avatar_letter)').eq('id', reqId).single()
     .then(function(res){
       if(res.error || !res.data){
         hToast('⚠️ الطلب غير موجود أو تم حذفه');
@@ -3890,7 +3901,7 @@ async function loadProfileReviews(userId){
 async function loadProfileData(userId){
   loadProfileReviews(userId);
   var _both = await Promise.all([
-    sb.from('requests').select('*').eq('user_id',userId).order('created_at',{ascending:false}).limit(20),
+    sb.from('requests').select(REQUEST_PUBLIC_COLUMNS).eq('user_id',userId).order('created_at',{ascending:false}).limit(20),
     sb.from('offers').select('id,price,status,created_at,request:requests(title,budget_text)').eq('provider_id',userId).order('created_at',{ascending:false}).limit(20)
   ]);
   var r1 = _both[0], r2 = _both[1];
@@ -4930,7 +4941,7 @@ async function openDetailById(requestId){
     return;
   }
   try{
-    var {data, error} = await sb.from('requests').select('*, profiles(full_name,username,avatar_color,avatar_letter)').eq('id', requestId).single();
+    var {data, error} = await sb.from('requests').select(REQUEST_PUBLIC_COLUMNS + ', profiles(full_name,username,avatar_color,avatar_letter)').eq('id', requestId).single();
     if(error || !data){
       hToast('⚠️ الطلب غير موجود أو تم حذفه');
       return;
@@ -5054,7 +5065,7 @@ async function openDetailByAdNumber(adNumber, _fromRouter){
     var existing = reqs.find(function(x){ return String(x.adNumber)===String(adNumber); });
     if(existing){ _setRobotsIndexable(true); openDetail(existing.id, _fromRouter); return; }
     var {data, error} = await sb.from('requests')
-      .select('*, profiles(full_name,username,avatar_color,avatar_letter)')
+      .select(REQUEST_PUBLIC_COLUMNS + ', profiles(full_name,username,avatar_color,avatar_letter)')
       .eq('ad_number', adNumber).single();
     if(error || !data){
       _setRobotsIndexable(false);
