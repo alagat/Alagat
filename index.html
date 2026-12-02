@@ -1589,9 +1589,6 @@ function populateProfile(r){
   }
   var handleEl = document.querySelector('#profile .profile-handle');
   if(handleEl) handleEl.textContent = r.handle;
-  // آخر ظهور
-  var lastEl = document.querySelector('#profile .profile-lastseen');
-  if(lastEl) lastEl.textContent = t('activePrefix') + ' ' + r.time;
   // عنوان نشاطه في تبويب الطلبات
   var firstReqTitle = document.querySelector('#p-requests .listing-title');
   if(firstReqTitle) firstReqTitle.textContent = r.title;
@@ -5312,6 +5309,10 @@ sb.auth.onAuthStateChange(async (event, session) => {
     document.querySelectorAll('.nav-av, #userAvatar').forEach(el => el.textContent = letter);
     console.log('✅ مسجل دخول:', session.user.email);
   } else if (event === 'SIGNED_OUT') {
+    document.getElementById('detPhoneCard').style.display='none';
+    document.getElementById('detPhoneCard').removeAttribute('href');
+    document.getElementById('detPhoneSep').style.display='none';
+    document.getElementById('detPhone').textContent='';
     console.log('👋 خروج');
   }
 });
