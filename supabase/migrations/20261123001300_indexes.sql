@@ -37,13 +37,10 @@ create index concurrently if not exists requests_user_created_idx
   on public.requests (user_id, created_at desc);
 create index concurrently if not exists requests_created_idx
   on public.requests (created_at);                       -- الأرشفة + get_hot_categories
-create unique index concurrently if not exists requests_ad_number_uidx
-  on public.requests (ad_number) where ad_number is not null;
+-- استُبعد requests_ad_number_uidx: له فهرس/قيد مكافئ مؤكد في Q-I1.
 -- البحث: ilike '%كلمة%' على العنوان والوصف (الواجهة الحالية) يستفيد مباشرة من GIN trigram
-create index concurrently if not exists requests_title_trgm_idx
-  on public.requests using gin (title gin_trgm_ops);
-create index concurrently if not exists requests_description_trgm_idx
-  on public.requests using gin (description gin_trgm_ops);
+-- استُبعد requests_title_trgm_idx: له فهرس/قيد مكافئ مؤكد في Q-I1.
+-- استُبعد requests_description_trgm_idx: له فهرس/قيد مكافئ مؤكد في Q-I1.
 
 -- ---------- offers ----------
 create index concurrently if not exists offers_request_created_idx
@@ -74,20 +71,15 @@ create index concurrently if not exists notifications_user_unread_idx
   on public.notifications (user_id) where is_read = false;
 
 -- ---------- علاقات المستخدمين ----------
-create unique index concurrently if not exists follows_pair_uidx
-  on public.follows (follower_id, following_id);
-create index concurrently if not exists follows_following_idx
-  on public.follows (following_id);
+-- استُبعد follows_pair_uidx: له فهرس/قيد مكافئ مؤكد في Q-I1.
+-- استُبعد follows_following_idx: له فهرس/قيد مكافئ مؤكد في Q-I1.
 create unique index concurrently if not exists blocks_pair_uidx
   on public.blocks (blocker_id, blocked_id);
-create index concurrently if not exists blocks_blocked_idx
-  on public.blocks (blocked_id);
-create unique index concurrently if not exists saved_requests_pair_uidx
-  on public.saved_requests (user_id, request_id);
+-- استُبعد blocks_blocked_idx: له فهرس/قيد مكافئ مؤكد في Q-I1.
+-- استُبعد saved_requests_pair_uidx: له فهرس/قيد مكافئ مؤكد في Q-I1.
 create index concurrently if not exists saved_requests_request_idx
   on public.saved_requests (request_id);
-create unique index concurrently if not exists category_alerts_pair_uidx
-  on public.category_alerts (user_id, category);
+-- استُبعد category_alerts_pair_uidx: له فهرس/قيد مكافئ مؤكد في Q-I1.
 create index concurrently if not exists category_alerts_category_idx
   on public.category_alerts (category);
 
@@ -98,8 +90,7 @@ create index concurrently if not exists reviews_reviewer_idx
   on public.reviews (reviewer_id);
 create unique index concurrently if not exists reviews_once_per_deal_uidx
   on public.reviews (reviewer_id, provider_id, request_id) where request_id is not null;
-create index concurrently if not exists reports_request_idx
-  on public.reports (request_id);
+-- استُبعد reports_request_idx: له فهرس/قيد مكافئ مؤكد في Q-I1.
 create index concurrently if not exists reports_status_created_idx
   on public.reports (status, created_at desc);
 create index concurrently if not exists error_logs_created_idx
@@ -119,9 +110,6 @@ create unique index concurrently if not exists profiles_username_lower_uidx
 -- drop index concurrently if exists public.requests_open_views_idx;
 -- drop index concurrently if exists public.requests_user_created_idx;
 -- drop index concurrently if exists public.requests_created_idx;
--- drop index concurrently if exists public.requests_ad_number_uidx;
--- drop index concurrently if exists public.requests_title_trgm_idx;
--- drop index concurrently if exists public.requests_description_trgm_idx;
 -- drop index concurrently if exists public.offers_request_created_idx;
 -- drop index concurrently if exists public.offers_provider_created_idx;
 -- drop index concurrently if exists public.offers_one_accepted_per_request_uidx;
@@ -133,18 +121,12 @@ create unique index concurrently if not exists profiles_username_lower_uidx
 -- drop index concurrently if exists public.messages_receiver_unread_idx;
 -- drop index concurrently if exists public.notifications_user_created_idx;
 -- drop index concurrently if exists public.notifications_user_unread_idx;
--- drop index concurrently if exists public.follows_pair_uidx;
--- drop index concurrently if exists public.follows_following_idx;
 -- drop index concurrently if exists public.blocks_pair_uidx;
--- drop index concurrently if exists public.blocks_blocked_idx;
--- drop index concurrently if exists public.saved_requests_pair_uidx;
 -- drop index concurrently if exists public.saved_requests_request_idx;
--- drop index concurrently if exists public.category_alerts_pair_uidx;
 -- drop index concurrently if exists public.category_alerts_category_idx;
 -- drop index concurrently if exists public.reviews_provider_created_idx;
 -- drop index concurrently if exists public.reviews_reviewer_idx;
 -- drop index concurrently if exists public.reviews_once_per_deal_uidx;
--- drop index concurrently if exists public.reports_request_idx;
 -- drop index concurrently if exists public.reports_status_created_idx;
 -- drop index concurrently if exists public.error_logs_created_idx;
 -- drop index concurrently if exists public.search_terms_count_idx;
