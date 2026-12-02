@@ -496,9 +496,9 @@ window.I18N = {
     submittedOffers:'العروض المقدمة', similarRequests:'طلبات مشابهة', reportRequestBtn:'🚩 تبليغ عن هذا الطلب', gridReport:'🚩 بلاغ', gridMessage:'✉️ مراسلة',
     usernameLbl:'اسم المستخدم *', imHereFor:'أنا هنا لـ', typeClient:'🙋 أطلب خدمة', typeBoth:'💰 لدي مهارة أرغب بالربح',
     agreeToTerms1:'بالتسجيل توافق على', agreeToTerms2:'و', termsOfUse:'شروط الاستخدام', privacyPolicy:'سياسة الخصوصية', orDivider:'أو',
-    verifyEmailTitle:'📧 تفعيل البريد الإلكتروني', otpSentTo:'أرسلنا رمز تفعيل من 6 أرقام إلى', activateAccountBtn:'تفعيل الحساب ←', didntReceiveCode:'لم يصلك الرمز؟', resendCode:'إعادة الإرسال',
+    verifyEmailTitle:'📧 تفعيل البريد الإلكتروني', otpSentTo:'إذا كان البريد مؤهلاً، ستصلك تعليمات التفعيل على', activateAccountBtn:'تفعيل الحساب ←', didntReceiveCode:'لم يصلك الرمز؟', resendCode:'إعادة الإرسال',
     forgotPasswordTitle:'🔑 نسيت كلمة المرور؟', forgotPasswordDesc:'أدخل بريدك الإلكتروني المسجّل وسنرسل لك رمز إعادة التعيين', sendResetCodeBtn:'إرسال رمز التعيين ←',
-    resetPasswordTitle:'🔑 إعادة تعيين كلمة المرور', resetOtpSentTo:'أرسلنا رمز تعيين من 6 أرقام إلى', setPasswordBtn:'تعيين كلمة المرور ←', newPasswordPlaceholder:'كلمة المرور الجديدة',
+    resetPasswordTitle:'🔑 إعادة تعيين كلمة المرور', resetOtpSentTo:'إذا كان البريد مسجلاً، ستصلك تعليمات التعيين على', setPasswordBtn:'تعيين كلمة المرور ←', newPasswordPlaceholder:'كلمة المرور الجديدة',
     feesAgreementTitle:'« الإقرار بالرسوم', feesPledge1Pre:'بصفتي طالب الخدمة، اتعهد امام الله بسداد رسوم استخدام منصة علاقات، والمقدّرة بنسبة', feesPledge1Post:'من إجمالي المبلغ المتفَق عليه، سواء تم التوافق عبر المنصة أو نتيجة له.',
     feesPledge2Pre:'وألتزم بسداد هذه الرسوم خلال مدة أقصاها', feesPledge2Post:'من تاريخ اكتمال الخدمة المطلوبة.', feesNoteTitle:'بخصوص الرسوم', feesNoteBody:'المسؤولية عن سداد رسوم المنصة تقع على عاتق طالب الخدمة، ولا تُعتبر ذمته بريئة منها إلا بعد السداد الفعلي.',
     feesCheckboxLabel:'أقرّ بأنني اطّلعت على هذا الالتزام وألتزم به بالكامل', continueBtn:'متابعة »',
@@ -573,9 +573,9 @@ window.I18N = {
     submittedOffers:'Submitted offers', similarRequests:'Similar requests', reportRequestBtn:'🚩 Report this request', gridReport:'🚩 Report', gridMessage:'✉️ Message',
     usernameLbl:'Username *', imHereFor:"I'm here to", typeClient:'🙋 Request a service', typeBoth:'💰 I have a skill to earn from',
     agreeToTerms1:'By signing up you agree to the', agreeToTerms2:'and', termsOfUse:'Terms of Use', privacyPolicy:'Privacy Policy', orDivider:'or',
-    verifyEmailTitle:'📧 Verify your email', otpSentTo:'We sent a 6-digit code to', activateAccountBtn:'Activate account ←', didntReceiveCode:"Didn't get the code?", resendCode:'Resend',
+    verifyEmailTitle:'📧 Verify your email', otpSentTo:'If eligible, activation instructions will be sent to', activateAccountBtn:'Activate account ←', didntReceiveCode:"Didn't get the code?", resendCode:'Resend',
     forgotPasswordTitle:'🔑 Forgot password?', forgotPasswordDesc:"Enter your registered email and we'll send you a reset code", sendResetCodeBtn:'Send reset code ←',
-    resetPasswordTitle:'🔑 Reset password', resetOtpSentTo:'We sent a 6-digit reset code to', setPasswordBtn:'Set password ←', newPasswordPlaceholder:'New password',
+    resetPasswordTitle:'🔑 Reset password', resetOtpSentTo:'If the email is registered, reset instructions will be sent to', setPasswordBtn:'Set password ←', newPasswordPlaceholder:'New password',
     feesAgreementTitle:'« Fees Acknowledgment', feesPledge1Pre:'As the party requesting the service, I acknowledge and commit to paying the Alagat platform usage fee, set at', feesPledge1Post:'of the total agreed amount, whether the agreement was reached through the platform or as a result of it.',
     feesPledge2Pre:'I also commit to paying these fees within a maximum period of', feesPledge2Post:'from the date the requested service is completed.', feesNoteTitle:'Regarding fees', feesNoteBody:'Responsibility for paying the platform fee lies with the service requester, and this obligation is not discharged until actual payment is made.',
     feesCheckboxLabel:'I acknowledge that I have reviewed this commitment and fully agree to it', continueBtn:'Continue »',
@@ -962,7 +962,7 @@ function logErrorToServer(message, stack){
   <div class="modal" style="max-width:380px;text-align:center">
     <div style="font-size:1.6rem;font-weight:900;color:var(--ac);background:linear-gradient(135deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px">علاقات</div>
     <div style="font-size:1.05rem;font-weight:800;margin-bottom:8px;color:var(--t)" data-i18n="verifyEmailTitle">📧 تفعيل البريد الإلكتروني</div>
-    <div style="font-size:.85rem;color:var(--t);opacity:.85;margin-bottom:18px;line-height:1.6"><span data-i18n="otpSentTo">أرسلنا رمز تفعيل من 6 أرقام إلى</span><br><span id="otpEmailDisplay" style="color:var(--ac);font-weight:700"></span></div>
+    <div style="font-size:.85rem;color:var(--t);opacity:.85;margin-bottom:18px;line-height:1.6"><span data-i18n="otpSentTo">إذا كان البريد مؤهلاً، ستصلك تعليمات التفعيل على</span><br><span id="otpEmailDisplay" style="color:var(--ac);font-weight:700"></span></div>
     <input class="fi" type="text" id="otpCode" inputmode="numeric" maxlength="6" placeholder="• • • • • •" style="text-align:center;font-size:1.5rem;letter-spacing:8px;font-weight:800;margin-bottom:16px;color:var(--t)">
     <button class="btn-b" style="width:100%;padding:13px;border-radius:10px;margin-bottom:12px;font-size:.95rem;box-shadow:0 4px 14px rgba(0,0,0,.25)" id="doVerifyOtp" data-i18n="activateAccountBtn">تفعيل الحساب ←</button>
     <div style="font-size:.82rem;color:var(--t);opacity:.7"><span data-i18n="didntReceiveCode">لم يصلك الرمز؟</span> <span id="resendOtp" style="color:var(--ac);cursor:pointer;font-weight:700;opacity:1" data-i18n="resendCode">إعادة الإرسال</span></div>
@@ -983,7 +983,7 @@ function logErrorToServer(message, stack){
   <div class="modal" style="max-width:380px;text-align:center">
     <div style="font-size:1.6rem;font-weight:900;color:var(--ac);background:linear-gradient(135deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px">علاقات</div>
     <div style="font-size:1.05rem;font-weight:800;margin-bottom:8px;color:var(--t)" data-i18n="resetPasswordTitle">🔑 إعادة تعيين كلمة المرور</div>
-    <div style="font-size:.85rem;color:var(--t);opacity:.85;margin-bottom:16px;line-height:1.6"><span data-i18n="resetOtpSentTo">أرسلنا رمز تعيين من 6 أرقام إلى</span><br><span id="resetEmailDisplay" style="color:var(--ac);font-weight:700"></span></div>
+    <div style="font-size:.85rem;color:var(--t);opacity:.85;margin-bottom:16px;line-height:1.6"><span data-i18n="resetOtpSentTo">إذا كان البريد مسجلاً، ستصلك تعليمات التعيين على</span><br><span id="resetEmailDisplay" style="color:var(--ac);font-weight:700"></span></div>
     <input class="fi" type="text" id="resetOtpCode" inputmode="numeric" maxlength="6" placeholder="• • • • • •" style="text-align:center;font-size:1.5rem;letter-spacing:8px;font-weight:800;margin-bottom:14px;color:var(--t)">
     <div style="position:relative;margin-bottom:16px"><input class="fi" type="text" id="newPassword" placeholder="كلمة المرور الجديدة" data-i18n-placeholder="newPasswordPlaceholder" style="text-align:center;color:var(--t);padding-left:38px;padding-right:38px"><span onclick="togglePwVis('newPassword',this)" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:.95rem;opacity:.6;user-select:none">👁️</span></div>
     <button class="btn-b" style="width:100%;padding:13px;border-radius:10px;margin-bottom:12px;font-size:.95rem;box-shadow:0 4px 14px rgba(0,0,0,.25)" id="doResetPassword" data-i18n="setPasswordBtn">تعيين كلمة المرور ←</button>
@@ -3150,11 +3150,7 @@ document.getElementById('doRegister').onclick=async function(){
     var result = await sbRegister(email, pass, name, username);
     if(result.error){
       var msg = result.error.message || '';
-      if(msg === 'EMAIL_ALREADY_REGISTERED'){
-        hToast('❌ هذا البريد مسجّل بالفعل — سجّل الدخول أو استخدم "نسيت كلمة المرور"');
-      } else if(msg.indexOf('already registered') > -1 || msg.indexOf('User already') > -1){
-        hToast('❌ هذا البريد مسجّل بالفعل — سجّل الدخول أو استخدم "نسيت كلمة المرور"');
-      } else if(msg.indexOf('duplicate') > -1 || msg.indexOf('unique') > -1){
+      if(msg.indexOf('duplicate') > -1 || msg.indexOf('unique') > -1){
         hToast('❌ اسم المستخدم هذا محجوز، جرّب اسماً آخر');
       } else {
         hToast('❌ ' + msg);
@@ -3163,7 +3159,7 @@ document.getElementById('doRegister').onclick=async function(){
     }
     document.getElementById('authModal').classList.remove('open');
     openOtpModal(email);
-    hToast('📧 أرسلنا رمز تفعيل إلى بريدك');
+    hToast('إذا كان البريد مؤهلاً للتسجيل، ستصلك تعليمات التفعيل. يمكنك أيضاً تسجيل الدخول أو استعادة كلمة المرور.');
     // اطلب من المتصفح يعرض نافذة "حفظ كلمة المرور؟" الأصلية
     if(window.PasswordCredential){
       try{
@@ -3220,7 +3216,7 @@ document.getElementById('resendOtp').onclick=async function(){
     hToast('جاري إعادة إرسال الرمز...');
     var result = await sbResendOtp(email);
     if(result.error){ hToast('❌ ' + result.error.message); return; }
-    hToast('📧 تم إرسال رمز جديد إلى بريدك');
+    hToast('إذا كان البريد مؤهلاً، ستصلك التعليمات.');
   } catch(e){
     console.error('resendOtp error:', e);
     logErrorToServer('resendOtp: ' + (e && e.message), e && e.stack);
@@ -3245,14 +3241,13 @@ document.getElementById('doRequestReset').onclick=async function(){
     hToast('جاري إرسال رمز التعيين...');
     var result = await sbRequestPasswordReset(email);
     if(result.error){
-      if(result.error.message === 'EMAIL_NOT_FOUND'){ hToast('❌ لا يوجد حساب مسجّل بهذا البريد'); }
-      else { hToast('❌ ' + result.error.message); }
+      hToast('❌ تعذر إرسال التعليمات الآن، حاول لاحقاً');
       return;
     }
     window.pendingResetEmail = email;
     document.getElementById('forgotPassModal').classList.remove('open');
     openResetPassModal(email);
-    hToast('📧 أرسلنا رمز التعيين إلى بريدك');
+    hToast('إذا كان البريد مسجلاً، ستصلك تعليمات إعادة تعيين كلمة المرور.');
   } catch(e){
     console.error('doRequestReset error:', e);
     logErrorToServer('doRequestReset: ' + (e && e.message), e && e.stack);
@@ -3313,11 +3308,10 @@ document.getElementById('resendResetOtp').onclick=async function(){
     hToast('جاري إعادة إرسال الرمز...');
     var result = await sbRequestPasswordReset(email);
     if(result.error){
-      if(result.error.message === 'EMAIL_NOT_FOUND'){ hToast('❌ لا يوجد حساب مسجّل بهذا البريد'); }
-      else { hToast('❌ ' + result.error.message); }
+      hToast('❌ تعذر إرسال التعليمات الآن، حاول لاحقاً');
       return;
     }
-    hToast('📧 تم إرسال رمز جديد إلى بريدك');
+    hToast('إذا كان البريد مؤهلاً، ستصلك التعليمات.');
   } catch(e){
     console.error('resendResetOtp error:', e);
     logErrorToServer('resendResetOtp: ' + (e && e.message), e && e.stack);
@@ -5218,10 +5212,8 @@ async function sbRegister(email, password, fullName, username) {
     email, password,
     options: { data: { full_name: fullName, username } }
   });
-  // حماية تعداد البريد في Supabase ترجع مستخدماً وهمياً بلا identities إذا كان البريد مسجلاً مسبقاً
-  if (!error && data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-    return { data: null, error: { message: 'EMAIL_ALREADY_REGISTERED' } };
-  }
+  // رد موحد للحساب الجديد أو المسجل مسبقاً، دون كشف وجود البريد.
+  if(error && /already registered|User already/i.test(error.message || '')) return { data: null, error: null };
   return { data, error };
 }
 
@@ -5239,13 +5231,6 @@ async function sbResendOtp(email) {
 // نسيت كلمة المرور
 // =====================
 async function sbRequestPasswordReset(email) {
-  // فحص وجود البريد أولاً — resetPasswordForEmail ترجع نجاحاً دائماً حتى لو لم يكن الحساب موجوداً
-  try{
-    const { data: exists, error: rpcErr } = await sb.rpc('email_exists', { p_email: email });
-    if (!rpcErr && exists === false) {
-      return { data: null, error: { message: 'EMAIL_NOT_FOUND' } };
-    }
-  }catch(e){ console.warn('email_exists check failed:', e); } // عند فشل الفحص نكمل المسار الطبيعي
   const { data, error } = await sb.auth.resetPasswordForEmail(email);
   return { data, error };
 }
